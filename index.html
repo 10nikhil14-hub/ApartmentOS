@@ -1,0 +1,2638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#16213e">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" href="/icons/icon-192.png">
+<meta name="apple-mobile-web-app-title" content="ApartmentOS">
+<title>🚀 Apartment Among Us</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+<style>
+  :root {
+    --au-bg: #1a1a2e;
+    --au-panel: #16213e;
+    --au-accent: #0f3460;
+    --au-teal: #00b4d8;
+    --au-red: #e63946;
+    --au-green: #2dc653;
+    --au-yellow: #ffd60a;
+    --au-purple: #bd6fdb;
+    --au-orange: #f4631e;
+    --au-pink: #ff6b9d;
+    --au-cyan: #00f5d4;
+    --au-lime: #9ef01a;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0; padding: 0;
+    background: var(--au-bg);
+    color: #e0e0e0;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== STARS BACKGROUND ===== */
+  .stars {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+    background: radial-gradient(ellipse at center, #1a1a2e 0%, #0d0d1a 100%);
+    overflow: hidden;
+  }
+  .star {
+    position: absolute; background: white; border-radius: 50%;
+    animation: twinkle var(--d) ease-in-out infinite;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.4); }
+  }
+
+  /* ===== LAYOUT ===== */
+  #app { position: relative; z-index: 1; min-height: 100vh; }
+
+  /* ===== HEADER ===== */
+  .header {
+    background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 100%);
+    border-bottom: 2px solid var(--au-teal);
+    padding: 12px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 4px 20px rgba(0, 180, 216, 0.3);
+  }
+  .header-title {
+    font-size: 1.3rem; font-weight: 800;
+    color: var(--au-teal);
+    text-shadow: 0 0 20px rgba(0, 180, 216, 0.6);
+    letter-spacing: 1px;
+  }
+  .nav-tabs {
+    display: flex; gap: 4px; flex-wrap: wrap;
+  }
+  .nav-tab {
+    padding: 6px 12px; border-radius: 20px;
+    font-size: 0.75rem; font-weight: 600;
+    cursor: pointer; border: 1px solid transparent;
+    transition: all 0.2s; color: #aaa;
+    white-space: nowrap;
+  }
+  .nav-tab:hover { background: rgba(0,180,216,0.15); color: var(--au-teal); border-color: var(--au-teal); }
+  .nav-tab.active {
+    background: var(--au-teal); color: #000; border-color: var(--au-teal);
+    box-shadow: 0 0 15px rgba(0,180,216,0.5);
+  }
+
+  /* ===== PAGES ===== */
+  .page { display: none; padding: 20px; max-width: 1200px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  /* ===== CARDS ===== */
+  .card {
+    background: var(--au-panel);
+    border: 1px solid rgba(0,180,216,0.2);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  }
+  .card-title {
+    font-size: 0.9rem; font-weight: 700; color: var(--au-teal);
+    margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+  }
+
+  /* ===== AMONG US CHARACTER ===== */
+  .au-character {
+    display: inline-block; cursor: pointer;
+    transition: transform 0.2s;
+    filter: drop-shadow(0 2px 8px rgba(0,0,0,0.5));
+  }
+  .au-character:hover { transform: scale(1.1) translateY(-4px); }
+  .au-character.bouncing { animation: bounce 1s ease-in-out infinite; }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .au-char-svg { width: 60px; height: 70px; }
+
+  /* ===== ROOM TILES ===== */
+  .room-tile {
+    border-radius: 12px; padding: 16px;
+    cursor: pointer; transition: all 0.2s;
+    border: 2px solid transparent;
+    position: relative; overflow: hidden;
+  }
+  .room-tile:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+    border-color: var(--au-teal);
+  }
+  .room-tile::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--au-teal), transparent);
+  }
+
+  /* ===== STATUS BADGE ===== */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 20px;
+    font-size:0.75rem; font-weight: 600;
+  }
+  .badge-green { background: rgba(45,198,83,0.2); color: var(--au-green); border: 1px solid var(--au-green); }
+  .badge-red { background: rgba(230,57,70,0.2); color: var(--au-red); border: 1px solid var(--au-red); }
+  .badge-yellow { background: rgba(255,214,10,0.2); color: var(--au-yellow); border: 1px solid var(--au-yellow); }
+  .badge-teal { background: rgba(0,180,216,0.2); color: var(--au-teal); border: 1px solid var(--au-teal); }
+
+  /* ===== PROGRESS BAR ===== */
+  .progress-bar {
+    width: 100%; height: 6px; background: rgba(255,255,255,0.1);
+    border-radius: 3px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; border-radius: 3px;
+    background: linear-gradient(90deg, var(--au-teal), var(--au-cyan));
+    transition: width 0.5s ease;
+  }
+
+  /* ===== BUTTON ===== */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 16px; border-radius: 8px;
+    font-size: 0.8rem; font-weight: 600;
+    cursor: pointer; border: none; transition: all 0.2s;
+  }
+  .btn-teal { background: var(--au-teal); color: #000; }
+  .btn-teal:hover { background: var(--au-cyan); box-shadow: 0 0 15px rgba(0,180,216,0.5); }
+  .btn-red { background: var(--au-red); color: white; }
+  .btn-red:hover { opacity: 0.85; }
+  .btn-green { background: var(--au-green); color: #000; }
+  .btn-green:hover { opacity: 0.85; }
+  .btn-ghost {
+    background: transparent; color: var(--au-teal);
+    border: 1px solid var(--au-teal);
+  }
+  .btn-ghost:hover { background: rgba(0,180,216,0.1); }
+
+  /* ===== MAP STYLES ===== */
+  .apartment-map {
+    background: linear-gradient(135deg, #0d1b2a, #1b263b);
+    border: 2px solid rgba(0,180,216,0.3);
+    border-radius: 16px; padding: 20px;
+    position: relative;
+  }
+  .map-room {
+    border: 2px solid;
+    border-radius: 8px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 10px; cursor: pointer;
+    transition: all 0.2s; position: relative;
+    text-align: center;
+  }
+  .map-room:hover {
+    filter: brightness(1.3);
+    transform: scale(1.02);
+    z-index: 10;
+  }
+  .map-room-label {
+    font-size:0.75rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    margin-bottom: 4px; opacity: 0.9;
+  }
+  .map-room-status {
+    font-size:0.75rem; opacity: 0.7;
+  }
+  .map-room { min-width: 0; overflow: hidden; overflow-wrap: anywhere; }
+  .map-room > div[id^="char"] { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+  .map-fixed {
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid rgba(255,255,255,0.1); border-radius: 4px;
+    font-size:0.75rem; color:#9a9a9a; letter-spacing: 2px; text-transform: uppercase;
+  }
+  @media (max-width: 600px) {
+    .apartment-map { padding: 10px; }
+    .map-room { padding: 4px; }
+    .map-room svg { width: 24px; height: 29px; }
+  }
+
+  /* ===== TASK LIST ===== */
+  .task-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px; border-radius: 8px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    margin-bottom: 8px; transition: all 0.2s;
+  }
+  .task-item:hover { background: rgba(0,180,216,0.05); border-color: rgba(0,180,216,0.2); }
+  .task-check {
+    width: 20px; height: 20px; border-radius: 50%;
+    border: 2px solid #555; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: all 0.2s;
+  }
+  .task-check.done { background: var(--au-green); border-color: var(--au-green); }
+  .task-check.done::after { content: '✓'; color: #000; font-size:0.75rem; font-weight: 800; }
+
+  /* ===== PHOTO GRID ===== */
+  .photo-report {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px; padding: 12px;
+    margin-bottom: 10px;
+  }
+  .photo-anon-badge {
+    background: rgba(123,45,139,0.3);
+    color: #d4a5e8;
+    border: 1px solid var(--au-purple);
+    padding: 2px 8px; border-radius: 20px;
+    font-size:0.75rem; font-weight: 600;
+  }
+
+  /* ===== ROTATIONS ===== */
+  .rotation-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 12px; border-radius: 8px;
+    margin-bottom: 6px; border: 1px solid rgba(255,255,255,0.08);
+  }
+  .rotation-item.current {
+    background: rgba(0,180,216,0.15);
+    border-color: var(--au-teal);
+    box-shadow: 0 0 15px rgba(0,180,216,0.2);
+  }
+  .rotation-item.upcoming { background: rgba(255,255,255,0.03); }
+  .rotation-item.done { opacity: 0.5; }
+
+  /* ===== CALENDAR ===== */
+  .cal-grid {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px;
+  }
+  .cal-day {
+    aspect-ratio: 1; border-radius: 6px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-size:0.75rem; cursor: pointer;
+    transition: all 0.2s; padding: 2px;
+    border: 1px solid transparent;
+  }
+  .cal-day:hover { background: rgba(0,180,216,0.1); border-color: var(--au-teal); }
+  .cal-day.today {
+    background: rgba(0,180,216,0.2);
+    border-color: var(--au-teal);
+    color: var(--au-teal); font-weight: 700;
+  }
+  .cal-day.has-task::after {
+    content: ''; display: block; width: 4px; height: 4px;
+    border-radius: 50%; background: var(--au-yellow); margin-top: 2px;
+  }
+  .cal-day.has-task.done-task::after { background: var(--au-green); }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+    z-index: 200; display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.hidden { display: none; }
+  .modal {
+    background: var(--au-panel);
+    border: 2px solid var(--au-teal);
+    border-radius: 16px; padding: 24px;
+    max-width: 500px; width: 100%;
+    max-height: 80vh; overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.8), 0 0 40px rgba(0,180,216,0.2);
+    position: relative;
+  }
+
+  /* ===== INPUT ===== */
+  .input {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 8px; padding: 8px 12px;
+    color: #e0e0e0; font-size: 0.85rem;
+    width: 100%; outline: none;
+    transition: border-color 0.2s;
+  }
+  .input:focus { border-color: var(--au-teal); }
+  .input::placeholder { color:#9a9a9a; }
+
+  select.input option { background: #1a1a2e; }
+
+  /* ===== NOTIFICATION TOAST ===== */
+  .toast {
+    position: fixed; top: 70px; right: 20px;
+    background: var(--au-panel);
+    border: 1px solid var(--au-teal);
+    border-radius: 10px; padding: 12px 16px;
+    z-index: 300; max-width: 280px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.5), 0 0 20px rgba(0,180,216,0.3);
+    animation: slideIn 0.3s ease;
+    font-size: 0.8rem;
+  }
+  @keyframes slideIn {
+    from { transform: translateX(120%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+  @keyframes slideOut {
+    from { transform: translateX(0); opacity: 1; }
+    to { transform: translateX(120%); opacity: 0; }
+  }
+  .toast.leaving { animation: slideOut 0.3s ease forwards; }
+
+  /* ===== PURCHASE TABLE ===== */
+  .purchase-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+  .purchase-table th {
+    text-align: left; padding: 8px; color: var(--au-teal);
+    border-bottom: 1px solid rgba(0,180,216,0.3);
+    font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .purchase-table td { padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .purchase-table tr:hover td { background: rgba(0,180,216,0.05); }
+
+  /* ===== SCROLLBAR ===== */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(0,180,216,0.3); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(0,180,216,0.6); }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 640px) {
+    .header { flex-direction: column; gap: 8px; }
+    .nav-tabs { justify-content: center; }
+    .nav-tab { font-size:0.75rem; padding: 4px 8px; }
+    .page { padding: 12px; }
+  }
+
+  /* ===== GLOW ANIMATIONS ===== */
+  @keyframes glow {
+    0%, 100% { box-shadow: 0 0 10px rgba(0,180,216,0.3); }
+    50% { box-shadow: 0 0 25px rgba(0,180,216,0.7); }
+  }
+  .glow { animation: glow 2s ease-in-out infinite; }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
+  }
+  .float { animation: float 3s ease-in-out infinite; }
+
+  /* ===== AMONG US WALK ANIMATION ===== */
+  @keyframes walkRight {
+    0% { left: -80px; }
+    100% { left: calc(100% + 80px); }
+  }
+  .walking-char {
+    position: fixed; bottom: 60px; z-index: 50;
+    animation: walkRight 12s linear;
+    pointer-events: none;
+  }
+  .walk-bubble {
+    position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 6px; white-space: nowrap;
+    background: #f4ecd8; color: #111; border: 3px solid #000; border-radius: 12px; box-shadow: 0 4px 0 #000;
+    padding: 4px 10px; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 0.85rem; animation: pop 0.25s ease;
+  }
+  @media (prefers-reduced-motion: reduce) { .walk-bubble { animation: none; } }
+
+  /* ===== VENTILATION LINES ===== */
+  .vent-line {
+    position: absolute; opacity: 0.15;
+    pointer-events: none;
+  }
+
+  .section-title {
+    font-size: 1rem; font-weight: 800; color: var(--au-teal);
+    margin-bottom: 16px; padding-bottom: 8px;
+    border-bottom: 1px solid rgba(0,180,216,0.2);
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+  @media (max-width: 640px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .grid-3 { grid-template-columns: 1fr; }
+  }
+
+  /* ================================================================
+     GAME THEME: cartoon outlines, pixel headings, hazard stripes
+     ================================================================ */
+  body { font-family: 'Fredoka', 'Segoe UI', system-ui, sans-serif; }
+  .pixel, .header-title, .section-title, .card-title, .modal [id$="Title"] {
+    font-family: 'VT323', monospace; letter-spacing: 1px; text-transform: uppercase;
+  }
+  .header-title { font-size: 1.9rem; color: #fff; text-shadow: 3px 3px 0 #000, 0 0 18px rgba(0,180,216,0.6); }
+  .section-title { font-size: 1.7rem; color: #fff; text-shadow: 2px 2px 0 #000; border-bottom: none; position: relative; padding-bottom: 14px; }
+  .section-title::after, .hazard {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; border-radius: 2px;
+    background: repeating-linear-gradient(-45deg, #f5c518 0 12px, #1b1b1b 12px 24px);
+    border: 2px solid #000;
+  }
+  .card-title { font-size: 1.35rem; color: #fff; text-shadow: 2px 2px 0 #000; }
+  .modal [id$="Title"] { font-size: 1.6rem !important; color: #fff !important; text-shadow: 2px 2px 0 #000; }
+
+  /* Spotlight vignette, like the trailer's black screens */
+  .stars::after {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 35%, transparent 40%, rgba(0,0,0,0.75) 100%);
+  }
+
+  /* Chunky cartoon panels */
+  .card, .apartment-map, .modal {
+    border: 3px solid #000 !important;
+    box-shadow: 0 0 0 2px rgba(255,255,255,0.06) inset, 0 6px 0 #000, 0 12px 30px rgba(0,0,0,0.5) !important;
+    border-radius: 18px;
+  }
+  .map-room { border-width: 3px; box-shadow: 0 0 0 2px #000, 0 4px 0 #000; }
+  .apartment-map {
+    background:
+      repeating-conic-gradient(rgba(255,255,255,0.025) 0 25%, transparent 0 50%) 0 0 / 28px 28px,
+      linear-gradient(135deg, #0d1b2a, #1b263b);
+  }
+
+  /* Buttons with black outline and a pressable bottom edge */
+  .btn { border: 2px solid #000; box-shadow: 0 4px 0 #000; font-family: 'Fredoka', sans-serif; font-weight: 700; }
+  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #000; }
+  .btn-ghost { border-color: var(--au-teal); box-shadow: 0 3px 0 rgba(0,0,0,0.6); }
+
+  /* Task-screen red ✕ close buttons */
+  .modal .btn-ghost[aria-label="Close"] {
+    background: #e63946; color: #fff; border: 2px solid #000; border-radius: 8px;
+    font-weight: 900; box-shadow: 0 3px 0 #000;
+  }
+  .nav-tab { font-family: 'Fredoka', sans-serif; }
+  .nav-tab.active { border: 2px solid #000; box-shadow: 0 3px 0 #000; }
+
+  /* Speech-box toasts (cream box with a name tag) */
+  .toast {
+    background: #f4ecd8 !important; color: #222 !important;
+    border: 3px solid #000 !important; border-radius: 12px !important;
+    box-shadow: 0 5px 0 #000 !important; padding-top: 18px !important; overflow: visible;
+  }
+  .toast::before {
+    content: '📢 Captain'; position: absolute; top: -12px; left: 12px;
+    background: #1e2a4a; color: #fff; font-size:0.75rem; font-weight: 700;
+    padding: 2px 10px; border-radius: 8px; border: 2px solid #000;
+  }
+  .toast strong { color: #000; }
+
+  /* Game-style total task bar */
+  .taskbar-wrap { position: sticky; top: 58px; z-index: 99; padding: 8px 20px 0; max-width: 1200px; margin: 0 auto; }
+  .taskbar {
+    position: relative; height: 26px; border: 3px solid #000; border-radius: 4px;
+    background: #3a4a3e; box-shadow: 0 3px 0 #000; overflow: hidden;
+  }
+  .taskbar-fill { height: 100%; background: linear-gradient(#5fe06b, #2dc653 60%, #1f9d3f); transition: width 0.6s ease; }
+  .taskbar-label {
+    position: absolute; inset: 0; display: flex; align-items: center; padding-left: 10px;
+    font-family: 'VT323', monospace; font-size: 1.15rem; color: #fff; text-shadow: 2px 2px 0 #000; letter-spacing: 1px;
+  }
+
+  /* Crew manifest polaroids */
+  .polaroid {
+    background: #f4ecd8 !important; color: #222; border: 3px solid #000 !important;
+    border-radius: 6px !important; padding: 10px 10px 14px !important; transition: transform 0.2s;
+  }
+  .polaroid:hover { transform: rotate(0deg) scale(1.05) !important; }
+  .polaroid .photo { background: radial-gradient(circle at 50% 40%, #2a3a5e, #0d1530); border: 2px solid #000; border-radius: 4px; padding: 10px 0 4px; margin-bottom: 8px; }
+  .polaroid .badge { background: #1e2a4a; border: 2px solid #000; }
+  .polaroid .name { font-family: 'VT323', monospace; font-size: 1.5rem; text-transform: uppercase; text-shadow: 1px 1px 0 #000; }
+
+  /* Role-reveal intro screen */
+  .splash {
+    position: fixed; inset: 0; z-index: 1000; cursor: pointer;
+    background: radial-gradient(ellipse at 50% 45%, #1b2440 0%, #000 70%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    animation: revealOut 0.5s ease 2.6s forwards;
+  }
+  .splash .role { font-family: 'VT323', monospace; font-size: clamp(3.5rem, 14vw, 7rem); color: #8ef0ff; text-shadow: 4px 4px 0 #000, 0 0 30px rgba(0,245,212,0.5); letter-spacing: 4px; animation: pop 0.5s ease; }
+  .splash .sub { font-family: 'VT323', monospace; font-size: 1.5rem; color: #fff; text-align: center; padding: 0 16px; }
+  .splash .lineup { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; padding: 0 16px; }
+  .splash .lineup > * { animation: pop 0.4s ease backwards; }
+  @keyframes pop { from { transform: scale(0.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes revealOut { to { opacity: 0; visibility: hidden; } }
+  @media (prefers-reduced-motion: reduce) {
+    .splash { animation: revealOut 0.01s linear 1.5s forwards; }
+    .splash .role, .splash .lineup > *, .float, .star { animation: none !important; }
+  }
+  /* ===== MUSKAN'S GHOST ===== */
+  .ghost-bob { display: block; animation: ghostBob 2.4s ease-in-out infinite; filter: drop-shadow(0 0 10px rgba(200,210,255,0.55)); }
+  @keyframes ghostBob { 50% { transform: translateY(-7px) rotate(-4deg); } }
+  .ghost-bubble {
+    position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 4px; white-space: nowrap;
+    background: #f4ecd8; color: #111; border: 3px solid #000; border-radius: 12px; box-shadow: 0 4px 0 #000;
+    padding: 4px 12px; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 1rem; animation: pop 0.25s ease;
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: reduce) { .ghost-bob { animation: none; } }
+
+  /* ===== EMERGENCY: sabotage alerts + house meetings ===== */
+  .emergency-btn {
+    position: fixed; right: 20px; bottom: 20px; z-index: 150;
+    width: 74px; height: 74px; border-radius: 50%; cursor: pointer;
+    background: radial-gradient(circle at 40% 35%, #ff5a66, #c1121f 70%);
+    border: 4px solid #000; box-shadow: 0 6px 0 #000, 0 0 0 6px #f5c518, 0 0 0 9px #000;
+    color: #fff; font-family: 'VT323', monospace; font-size: 0.95rem; line-height: 1; text-shadow: 1px 1px 0 #000;
+  }
+  .emergency-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #000, 0 0 0 6px #f5c518, 0 0 0 9px #000; }
+  .alert-banner {
+    margin-top: 6px; padding: 6px 10px; border: 3px solid #000; border-radius: 4px; cursor: pointer;
+    background: #c1121f; color: #fff; font-family: 'VT323', monospace; font-size: 1.15rem; letter-spacing: 1px;
+    text-shadow: 2px 2px 0 #000; box-shadow: 0 3px 0 #000; animation: alarm 1s steps(2) infinite;
+  }
+  @keyframes alarm { 50% { background: #6b0a12; } }
+  .splash.alarm { background: radial-gradient(ellipse at 50% 45%, #7a0a14 0%, #000 75%); }
+  .splash.alarm .role { color: #ff4d5a; text-shadow: 4px 4px 0 #000, 0 0 30px rgba(255,0,30,0.6); }
+  .em-section { border-top: 3px dashed rgba(255,255,255,0.12); padding-top: 14px; margin-top: 14px; }
+  .em-section h4 { font-family: 'VT323', monospace; font-size: 1.4rem; color: #fff; margin: 0 0 8px; text-transform: uppercase; }
+  .vote-opt { display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: left;
+    padding: 10px 12px; margin-bottom: 6px; border-radius: 8px; border: 2px solid #000; background: #24304f; color: #fff; cursor: pointer; }
+  .vote-opt:hover { background: #2f3e66; }
+  @media (prefers-reduced-motion: reduce) { .alert-banner { animation: none; } }
+  @media (max-width: 640px) {
+    .emergency-btn { width: 62px; height: 62px; right: 14px; bottom: 14px; }
+    .taskbar-wrap { top: 92px; padding: 8px 12px 0; }
+    /* Keep speech boxes off the nav tabs on phones */
+    .toast { top: auto !important; bottom: 16px; left: 16px; right: 16px !important; max-width: none !important; }
+  }
+
+  /* ===== Phone usability: 44px tap targets, focus ring, readable card names, compact header ===== */
+  .btn, .input { min-height: 44px; }
+  .btn { justify-content: center; }
+  .header .btn-ghost { min-width: 44px; min-height: 44px; }
+  .task-check { position: relative; }
+  .task-check::after { content: ''; position: absolute; inset: -12px; } /* 44px tap area around the small circle */
+  button.nav-tab { background: transparent; font: inherit; line-height: inherit; }
+  :focus-visible { outline: 3px solid #8ef0ff; outline-offset: 2px; }
+  .polaroid .name { color: #1d1d2b !important; text-shadow: none; }
+  @media (max-width: 640px) {
+    .header { flex-direction: row; flex-wrap: wrap; padding: 8px 12px; gap: 6px; }
+    .header-title { font-size: 1.5rem; }
+    .nav-tabs { flex-wrap: nowrap; overflow-x: auto; width: 100%; justify-content: flex-start; scrollbar-width: none; }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+    .nav-tab { min-height: 44px; display: inline-flex; align-items: center; flex-shrink: 0; font-size: 0.85rem; padding: 0 14px; }
+    .taskbar-wrap { position: static; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Stars background -->
+<div class="stars" id="starsContainer"></div>
+
+<div id="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <div class="header-title">🚀 ApartmentOS</div>
+      <button class="btn btn-ghost" onclick="openNotify()" aria-label="Notifications and install app" style="padding:4px 10px;">🔔</button>
+      <button class="btn btn-ghost" id="soundBtn" onclick="toggleSound()" aria-label="Sound on or off" style="padding:4px 10px;">🔊</button>
+    </div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="showPage('map')">🗺️ Map</button>
+      <button class="nav-tab" onclick="showPage('tasks')">✅ Tasks</button>
+      <button class="nav-tab" onclick="showPage('calendar')">📅 Calendar</button>
+      <button class="nav-tab" onclick="showPage('reports')">📸 Reports</button>
+      <button class="nav-tab" onclick="showPage('garbage')">🗑️ Garbage</button>
+      <button class="nav-tab" onclick="showPage('purchases')">🛒 Purchases</button>
+      <button class="nav-tab" onclick="showPage('crew')">👾 Crew</button>
+    </div>
+  </div>
+
+  <!-- TOTAL TASKS BAR (this week's chores) -->
+  <div class="taskbar-wrap">
+    <div class="taskbar" role="progressbar" aria-label="Tasks completed this week" aria-valuemin="0" aria-valuemax="100" id="taskbar">
+      <div class="taskbar-fill" id="taskbarFill" style="width:0%"></div>
+      <div class="taskbar-label" id="taskbarLabel">Total tasks completed</div>
+    </div>
+    <div id="alertBanners"></div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- PAGE: MAP                                                      -->
+  <!-- ============================================================ -->
+  <div class="page active" id="page-map">
+
+    <div style="text-align:center; margin-bottom:16px;">
+      <div style="font-size:1.4rem; font-weight:800; color:var(--au-teal); text-shadow:0 0 20px rgba(0,180,216,0.5);">
+        🏢 Our Flat · 4° piano
+      </div>
+      <div style="font-size:0.75rem; color:#9a9a9a; margin-top:4px;">Who's on duty today, live. Tap to walk around.</div>
+    </div>
+    <!-- Live 3D ship: the first thing on the home page. Tapping it opens the full view. -->
+    <div style="margin-bottom:16px;">
+      <iframe src="/3d.html?embed" title="Our ship, live: tap to open full screen" loading="lazy"
+        style="display:block; width:100%; height:min(62vh, 520px); border:3px solid #000; border-radius:18px; box-shadow:0 6px 0 #000; background:#070a17;"></iframe>
+      <div style="font-size:0.8rem; color:#a8a8a8; margin-top:8px; text-align:center;">🧹 Today's duty crew at work · tap to open and walk around</div>
+    </div>
+
+    <!-- Today's Summary -->
+    <div style="margin-top:20px;">
+      <div class="section-title">📋 Today's Overview — <span id="todayDateLabel" style="color:#aaa; font-weight:400;"></span></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">🧹 Common Area Today</div>
+          <div id="kitchenDutyCard" style="font-size:0.85rem;"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">🗑️ Garbage Tonight</div>
+          <div id="garbageDutyCard" style="font-size:0.85rem;"></div>
+        </div>
+      </div>
+
+      <!-- Resident Characters Strip -->
+      <div class="card" style="margin-top:16px;">
+        <div class="card-title">👾 All Crew Members</div>
+        <div id="crewStrip" style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center; padding:8px 0;"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- PAGE: TASKS                                                    -->
+  <!-- ============================================================ -->
+  <div class="page" id="page-tasks">
+
+    <div class="section-title">✅ Task Board</div>
+
+    <!-- Kitchen Floor Rotation -->
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-title">🧹 Common Area — Kitchen, Living Room, Hallway</div>
+      <div style="font-size:0.75rem; color:#a8a8a8; margin-bottom:8px;">Same day every week. Sam, Omar and Zoe: pick your free day below. Tap a circle to mark it done.</div>
+      <div id="commonPickBox" style="margin-bottom:12px;"></div>
+      <div id="kitchenRotationList"></div>
+    </div>
+
+    <!-- Bathroom 1 Schedule -->
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-title">🚿 Bathroom 1 — Mia / Leo / Zoe</div>
+      <div style="font-size:0.75rem; color:#a8a8a8; margin-bottom:12px;">Every Sunday, taking turns. Tap a circle to mark it done.</div>
+      <div id="bath1ScheduleList"></div>
+    </div>
+
+    <!-- Bathroom 2 Schedule -->
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-title">🚿 Bathroom 2 — Ava / Sam / Omar / Kai</div>
+      <div style="font-size:0.75rem; color:#a8a8a8; margin-bottom:12px;">
+        <span class="badge badge-yellow">📅 Book your own days</span>
+        <span style="margin-left:8px;">Ava, Sam, Omar and Kai choose when they clean.</span>
+      </div>
+      <div id="bath2ScheduleList"></div>
+      <button class="btn btn-ghost" style="margin-top:8px; font-size:0.75rem;" id="bath2BookBtn" onclick="openAddBath2Task()">+ Book a cleaning day</button>
+    </div>
+
+    <!-- Gas Stove / Sink Note -->
+    <div class="card">
+      <div class="card-title">⚠️ Individual Responsibilities (Non-Rotating)</div>
+      <div style="font-size:0.8rem; color:#aaa; line-height:1.6;">
+        <div style="display:flex; gap:8px; align-items:flex-start; margin-bottom:8px;">
+          <span>🔥</span>
+          <div><strong style="color:#ff6b9d;">Gas Stove:</strong> Whoever uses it must clean it immediately after use. This is not a shared rotation — it is personal responsibility.</div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:flex-start;">
+          <span>💧</span>
+          <div><strong style="color:#00b4d8;">Sink:</strong> Same rule — clean it right after use. Use the Reports tab to anonymously flag if the stove or sink is left dirty.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- PAGE: CALENDAR                                                 -->
+  <!-- ============================================================ -->
+  <div class="page" id="page-calendar">
+
+    <div class="section-title">📅 Calendar</div>
+
+    <!-- View toggle -->
+    <div style="display:flex; gap:8px; margin-bottom:16px; align-items:center;">
+      <button class="btn btn-teal" id="btnMonthView" onclick="setCalView('month')">Month</button>
+      <button class="btn btn-ghost" id="btnWeekView" onclick="setCalView('week')">Week</button>
+      <button class="btn btn-ghost" id="btnDayView" onclick="setCalView('day')">Day</button>
+      <div style="flex:1;"></div>
+      <button class="btn btn-ghost" onclick="calNav(-1)" aria-label="Previous">◀</button>
+      <span id="calLabel" style="font-weight:700; color:var(--au-teal); font-size:0.9rem;"></span>
+      <button class="btn btn-ghost" onclick="calNav(1)" aria-label="Next">▶</button>
+    </div>
+
+    <div id="calContainer" class="card"></div>
+
+    <!-- Upcoming events -->
+    <div class="card" style="margin-top:16px;">
+      <div class="card-title">🔔 Upcoming Reminders (Next 7 days)</div>
+      <div id="upcomingList" style="font-size:0.8rem;"></div>
+    </div>
+
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- PAGE: REPORTS (Anonymous Photo)                               -->
+  <!-- ============================================================ -->
+  <div class="page" id="page-reports">
+
+    <div class="section-title">📸 Anonymous Reports</div>
+
+    <div class="card" style="margin-bottom:16px; border-color:rgba(123,45,139,0.4);">
+      <div class="card-title" style="color:#d4a5e8;">🕵️ How This Works</div>
+      <div style="font-size:0.8rem; color:#aaa; line-height:1.6;">
+        Submit a photo report anonymously. Your identity is never shown to other residents.
+        Use this to report a dirty gas stove, dirty sink, or any other shared area concern.
+        <span style="color:var(--au-yellow);">No drama, just accountability.</span>
+      </div>
+    </div>
+
+    <!-- Submit Report -->
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-title">📤 Submit Anonymous Report</div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <select class="input" id="reportArea">
+          <option value="">Select area...</option>
+          <option value="Gas Stove">🔥 Gas Stove</option>
+          <option value="Sink">💧 Sink</option>
+          <option value="Kitchen Floor">🏠 Kitchen Floor</option>
+          <option value="Bathroom 1">🚿 Bathroom 1</option>
+          <option value="Bathroom 2">🚿 Bathroom 2</option>
+          <option value="Living Room">🛋️ Living Room</option>
+          <option value="Hallway">🚪 Hallway</option>
+        </select>
+        <input type="file" accept="image/*" class="input" id="reportPhoto" style="cursor:pointer;">
+        <textarea class="input" id="reportNote" rows="2" placeholder="Optional note (stays anonymous)..."></textarea>
+        <button class="btn btn-teal" onclick="submitReport()">Submit Anonymously</button>
+      </div>
+    </div>
+
+    <!-- Reports Feed -->
+    <div class="card-title" style="color:var(--au-teal); font-size:0.9rem; font-weight:700; margin-bottom:12px;">
+      📋 Recent Reports
+    </div>
+    <div id="reportsFeed"></div>
+
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- PAGE: GARBAGE                                                  -->
+  <!-- ============================================================ -->
+  <div class="page" id="page-garbage">
+
+    <div class="section-title">🗑️ Garbage Management</div>
+
+    <!-- Current turn -->
+    <div class="card glow" style="margin-bottom:16px; border-color:var(--au-teal);">
+      <div class="card-title">🌙 Tonight</div>
+      <div id="garbageCurrentTurn" style="font-size:1.1rem;"></div>
+    </div>
+
+    <!-- Rotation list -->
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-title">📅 Every Week</div>
+      <div style="font-size:0.75rem; color:#a8a8a8; margin-bottom:8px;">Bins go out the night of the day. You get a reminder that evening.</div>
+      <div id="garbageRotationList"></div>
+    </div>
+
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- PAGE: PURCHASES                                                -->
+  <!-- ============================================================ -->
+  <div class="page" id="page-purchases">
+
+    <div class="section-title">🛒 Shared Purchases</div>
+
+    <!-- Add Purchase -->
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-title">➕ Record a Purchase</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+        <select class="input" id="purchaseBuyer">
+          <option value="">Who bought it?</option>
+          <option>Leo</option>
+          <option>Mia</option>
+          <option>Sam</option>
+          <option>Omar</option>
+          <option>Ava</option>
+          <option>Kai</option>
+          <option>Zoe</option>
+        </select>
+        <input type="text" class="input" id="purchaseItem" placeholder="Item (e.g. Garbage bags)">
+        <input type="number" class="input" id="purchaseCost" placeholder="Cost (€)" step="0.01" min="0">
+        <input type="date" class="input" id="purchaseDate">
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px;">
+        <select class="input" id="purchaseType" style="width:auto; flex:1;"
+          onchange="document.getElementById('purchaseTo').hidden = this.value !== 'payment'">
+          <option value="shared">Shared equally</option>
+          <option value="reimburse">Needs reimbursement</option>
+          <option value="personal">Personal (tracking only)</option>
+          <option value="payment">💶 Paid someone back</option>
+        </select>
+        <select class="input" id="purchaseTo" style="width:auto; flex:1;" hidden aria-label="Paid to">
+          <option value="">Paid to…</option>
+          <option>Leo</option>
+          <option>Mia</option>
+          <option>Sam</option>
+          <option>Omar</option>
+          <option>Ava</option>
+          <option>Kai</option>
+          <option>Zoe</option>
+        </select>
+        <input type="text" class="input" id="purchaseNotes" placeholder="Notes..." style="flex:2;">
+      </div>
+      <button class="btn btn-teal" onclick="addPurchase()">Record Purchase</button>
+    </div>
+
+    <!-- Summary -->
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-title">💰 Shared Cost Summary</div>
+      <div id="costSummary" style="font-size:0.8rem;"></div>
+    </div>
+
+    <!-- Purchase table -->
+    <div class="card">
+      <div class="card-title">📋 Purchase History</div>
+      <div style="overflow-x:auto;">
+        <table class="purchase-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Item</th>
+              <th>Buyer</th>
+              <th>Cost</th>
+              <th>Type</th>
+              <th>Notes</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="purchaseTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- PAGE: CREW                                                     -->
+  <!-- ============================================================ -->
+  <div class="page" id="page-crew">
+
+    <div class="section-title">👾 Crew Manifest</div>
+    <div id="crewSummary" style="font-size:0.8rem; color:#aaa; margin:-6px 0 10px;"></div>
+    <div style="font-size:0.75rem; color:#9a9a9a; margin-bottom:16px;">Click a crew member to see their upcoming duties</div>
+
+    <div id="crewGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:16px;"></div>
+
+  </div>
+
+  <div style="height:110px;" aria-hidden="true"></div>
+</div><!-- /app -->
+
+<!-- ============================================================ -->
+<!-- ROOM MODAL                                                     -->
+<!-- ============================================================ -->
+<div class="modal-overlay hidden" id="roomModal">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <div id="modalTitle" style="font-size:1rem; font-weight:800; color:var(--au-teal);"></div>
+      <button class="btn btn-ghost" onclick="closeModal('roomModal')" aria-label="Close" style="padding:4px 10px;">✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<!-- NUDGE: shown when this phone has notifications off -->
+<div class="modal-overlay hidden" id="nudgeModal">
+  <div class="modal" style="max-width:380px; text-align:center;">
+    <div style="font-size:2.2rem;">🔔</div>
+    <div id="nudgeModalTitle" style="font-size:1rem; font-weight:800; margin:4px 0 10px;">Turn on notifications</div>
+    <div style="font-size:0.85rem; color:#ccc; line-height:1.6; margin-bottom:14px;">
+      You'll only get <strong style="color:#fff;">your own chore reminders</strong> and house alarms
+      (someone reports a problem or calls a vote).<br>
+      <span style="color:#8ef0ff;">No random notifications, no ads, nothing else.</span>
+    </div>
+    <div style="display:flex; gap:8px; justify-content:center;">
+      <button class="btn btn-green" onclick="closeModal('nudgeModal'); openNotify();">Turn on</button>
+      <button class="btn btn-ghost" onclick="closeModal('nudgeModal')">Not now</button>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATIONS + INSTALL MODAL -->
+<div class="modal-overlay hidden" id="notifyModal">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <div id="notifyModalTitle" style="font-size:1rem; font-weight:800;">🔔 Notifications</div>
+      <button class="btn btn-ghost" onclick="closeModal('notifyModal')" aria-label="Close" style="padding:4px 10px;">✕</button>
+    </div>
+    <div id="notifyBody"></div>
+  </div>
+</div>
+
+<!-- EMERGENCY BUTTON + MODAL (sabotage alerts, house meetings) -->
+<button class="emergency-btn" onclick="openEmergency()" aria-label="Emergency: report a problem or call a house meeting">EMER-<br>GENCY</button>
+<div class="modal-overlay hidden" id="emergencyModal">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <div id="emergencyModalTitle" style="font-size:1rem; font-weight:800;">🚨 Emergency</div>
+      <button class="btn btn-ghost" onclick="closeModal('emergencyModal')" aria-label="Close" style="padding:4px 10px;">✕</button>
+    </div>
+    <div id="emergencyBody"></div>
+  </div>
+</div>
+
+<!-- CHARACTER MODAL -->
+<div class="modal-overlay hidden" id="charModal">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <div id="charModalTitle" style="font-size:1rem; font-weight:800; color:var(--au-teal);"></div>
+      <button class="btn btn-ghost" onclick="closeModal('charModal')" aria-label="Close" style="padding:4px 10px;">✕</button>
+    </div>
+    <div id="charModalBody"></div>
+  </div>
+</div>
+
+<!-- ADD BATH2 TASK MODAL -->
+<div class="modal-overlay hidden" id="bath2Modal">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <div style="font-size:1rem; font-weight:800; color:var(--au-teal);">Book a Bathroom 2 day</div>
+      <button class="btn btn-ghost" onclick="closeModal('bath2Modal')" aria-label="Close" style="padding:4px 10px;">✕</button>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <div style="font-size:0.85rem; color:#ccc;">Booking as <strong id="b2Who" style="color:#fff;"></strong></div>
+      <input type="date" class="input" id="b2Date">
+      <button class="btn btn-teal" onclick="addBath2Task()">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div id="toastContainer"></div>
+
+<script>
+// ================================================================
+// DATA STORE (localStorage-backed)
+// ================================================================
+
+const RESIDENTS = [
+  { name: 'Ava',    color: '#00b4d8', room: 1, emoji: '🌊' },
+  { name: 'Leo',   color: '#f4631e', room: 2, emoji: '🔥' },
+  { name: 'Mia',   color: '#ff6b9d', room: 2, emoji: '🌸' },
+  { name: 'Sam',    color: '#2dc653', room: 3, emoji: '🌿' },
+  { name: 'Omar',    color: '#ffd60a', room: 3, emoji: '⭐' },
+  { name: 'Kai', color: '#bd6fdb', room: 4, emoji: '🔮' },
+  { name: 'Zoe',   color: '#9ef01a', room: 5, emoji: '💚' },
+];
+
+function loadData(key, def) {
+  try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : def; }
+  catch { return def; }
+}
+function saveData(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+}
+
+// Kitchen floor rotation (7-day cycle)
+// ---- Cleaning schedules. Keep src/reminders.js in sync when these change. ----
+// Day numbers follow Date.getDay(): 0 = Sunday … 6 = Saturday.
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+// Common area (kitchen, living room, hallway): fixed days; COMMON_PICKERS choose a free day in the app.
+const COMMON_FIXED = { 0: 'Kai', 1: 'Mia', 5: 'Ava', 6: 'Leo' };
+const COMMON_PICKERS = ['Sam', 'Omar', 'Zoe'];
+const FLOOR_SOON = 'Free day: nobody picked it yet';
+// Bathroom 1: every Sunday, Mia → Leo → Zoe, starting Sunday 29 Nov 2026.
+const BATH1_ORDER = ['Mia', 'Leo', 'Zoe'];
+const BATH1_START = new Date(2026, 10, 29);
+// Bathroom 2: these four book their own cleaning days in the app.
+const BATH2_PEOPLE = ['Ava', 'Sam', 'Omar', 'Kai'];
+// Garbage: same people every week, bins out that night. [name, waste type]
+const GARBAGE_WEEK = [
+  [['Leo', 'organic']], [['Mia', 'indifferenziato']], [['Sam', 'carta']], [['Zoe', 'organic']],
+  [['Ava', 'plastica']], [['Kai', 'organic'], ['Omar', 'vetro']], [],
+];
+const WASTE_ICON = { organic: '🍌', indifferenziato: '🗑️', carta: '📦', plastica: '🧴', vetro: '🍾' };
+
+const dayOf = date => new Date(date).getDay();
+function commonAssignee(date) {
+  const d = dayOf(date);
+  return COMMON_FIXED[d] || Object.keys(state.commonPicks || {}).find(n => state.commonPicks[n] === d) || null;
+}
+function bath1Assignee(date) {
+  const d = new Date(date); d.setHours(0, 0, 0, 0);
+  if (d.getDay() !== 0 || d < BATH1_START) return null;
+  const weeks = Math.round((d - BATH1_START) / (7 * 86400000)); // round: clock changes make weeks 167/169h
+  return BATH1_ORDER[weeks % BATH1_ORDER.length];
+}
+const garbageFor = date => GARBAGE_WEEK[dayOf(date)].map(([name, type]) => ({ name, type }));
+const garbageLabel = g => `${g.name} (${WASTE_ICON[g.type]} ${g.type})`;
+// The next `n` Sundays from today (today included if it is Sunday).
+function nextSundays(n) {
+  const d = new Date(today()); d.setDate(d.getDate() + (7 - d.getDay()) % 7);
+  return Array.from({ length: n }, (_, i) => { const x = new Date(d); x.setDate(d.getDate() + 7 * i); return x; });
+}
+
+// ================================================================
+// STATE
+// ================================================================
+let state = {
+  kitchenDone: loadData('kitchenDone', {}),
+  commonPicks: loadData('commonPicks', {}), // { Sam: 2, ... } day picked for the common area
+  bath1Done: loadData('bath1Done', {}), // { '2026-11-29': true }
+  bath2Schedule: loadData('bath2Schedule', []),
+  garbageIndex: loadData('garbageIndex', 0),
+  garbageHistory: loadData('garbageHistory', []),
+  reports: loadData('reports', [
+    { id:1, area:'Gas Stove', note:'Left dirty after cooking', time:'2026-11-20T18:30:00', photoUrl:null },
+  ]),
+  // { id, date, item, buyer, cost, type: shared|reimburse|personal|payment, notes, to (payment only: who received it) }
+  purchases: loadData('purchases', []),
+  calView: 'month',
+  calDate: today(),
+  // Sabotage alerts: { id, text, by, at, fixes: [names] } — cleared once 2 different people confirm.
+  alerts: loadData('alerts', []),
+  // House meeting: { question, options, caller, votes: { name: option | 'skip' }, revealed }
+  meeting: loadData('meeting', null),
+};
+
+// Fills the game-style task bar with this week's (Mon–Sun) done/total chores.
+function updateTaskBar() {
+  const fill = document.getElementById('taskbarFill');
+  if (!fill) return;
+  const start = getWeekStart(today());
+  let done = 0, total = 0;
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(start); d.setDate(d.getDate() + i);
+    getTasksForDate(d).forEach(t => { total++; if (t.done) done++; });
+  }
+  const pct = total ? Math.round(done / total * 100) : 0;
+  fill.style.width = pct + '%';
+  document.getElementById('taskbar').setAttribute('aria-valuenow', pct);
+  document.getElementById('taskbarLabel').textContent = `Total tasks completed — ${done}/${total} this week`;
+}
+
+function saveState() {
+  setTimeout(updateTaskBar);
+  saveData('kitchenDone', state.kitchenDone);
+  saveData('commonPicks', state.commonPicks);
+  saveData('bath1Done', state.bath1Done);
+  saveData('bath2Schedule', state.bath2Schedule);
+  saveData('garbageIndex', state.garbageIndex);
+  saveData('garbageHistory', state.garbageHistory);
+  saveData('reports', state.reports);
+  saveData('purchases', state.purchases);
+  saveData('alerts', state.alerts);
+  saveData('meeting', state.meeting);
+  pushChanged();
+}
+
+if (Array.isArray(state.bath1Done)) state.bath1Done = {};
+
+// ================================================================
+// SHARED SYNC: when served by the house server, every key is stored there
+// (with a version number) and polled every 10s. Opened as a plain file it
+// stays on this device only (localStorage).
+// ================================================================
+const SYNC_KEYS = ['kitchenDone','commonPicks','bath1Done','bath2Schedule','garbageIndex','garbageHistory','reports','purchases','alerts','meeting'];
+const sync = { on: false, ver: {}, sent: {} }; // sent[k]: JSON last known to match the server
+
+async function api(path, opts = {}) {
+  const r = await fetch('/api/' + path, { ...opts, headers: { 'content-type': 'application/json' } });
+  if (r.status === 401) { location.reload(); throw new Error('login required'); }
+  return r;
+}
+
+async function pullKey(k) {
+  const d = await (await api('state/' + k)).json();
+  sync.ver[k] = d.version;
+  if (k === 'alerts' && sync.ready && d.version > 0) {
+    const known = new Set((state.alerts || []).map(a => a.id));
+    if ((d.value || []).some(a => !known.has(a.id))) playSfx('emergency'); // someone else just raised a sabotage
+  }
+  if (k === 'bath1Done' && Array.isArray(d.value)) d.value = {}; // old index-based ticks; now keyed by date
+  if (d.version > 0) { state[k] = d.value; saveData(k, d.value); }
+  sync.sent[k] = JSON.stringify(state[k]);
+}
+
+async function pushKey(k) {
+  const json = JSON.stringify(state[k]);
+  const r = await api('state/' + k, { method: 'PUT', body: JSON.stringify({ value: state[k], base: sync.ver[k] || 0 }) });
+  const d = await r.json();
+  if (r.ok) { sync.ver[k] = d.version; sync.sent[k] = json; return; }
+  if (r.status === 409) { // someone else saved this first: take theirs
+    state[k] = d.value; sync.ver[k] = d.version; sync.sent[k] = JSON.stringify(d.value);
+    saveData(k, d.value); refreshViews();
+    showToast('Someone else changed this at the same moment. Updated, please do it again.', 'warn');
+    return;
+  }
+  showToast(esc(d.error || 'Could not save to the house server.'), 'error');
+}
+
+let pushQueue = Promise.resolve();
+function pushChanged() {
+  if (!sync.on) return;
+  for (const k of SYNC_KEYS) {
+    if (JSON.stringify(state[k]) === sync.sent[k]) continue;
+    // Failed pushes leave sent[k] stale, so the next save retries them.
+    pushQueue = pushQueue.then(() => pushKey(k)).catch(() => showToast('Offline: saved on this device only for now.', 'warn'));
+  }
+}
+
+async function syncStart() {
+  if (!location.protocol.startsWith('http')) return;
+  try {
+    const r = await api('versions');
+    if (!r.ok) return;
+    const vers = await r.json();
+    sync.on = true;
+    // Each person logs in with their own code, so the server knows who this phone belongs to.
+    const { name } = await (await api('me')).json();
+    try { localStorage.setItem('me', name); } catch {}
+    for (const k of SYNC_KEYS) {
+      if (vers[k]) await pullKey(k);
+      else { sync.ver[k] = 0; await pushKey(k); } // empty server: this device's data becomes the starting point
+    }
+    sync.ready = true; // from now on, new alarms from others play the emergency sound
+    refreshViews();
+    setInterval(syncPoll, 10000);
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {}); // makes it installable
+    setTimeout(showNotifyNudge, 4000); // after the intro screen
+  } catch { sync.on = false; }
+}
+
+// ================================================================
+// INSTALL AS APP + PUSH NOTIFICATIONS
+// "Who uses this phone" is stored on this device only; the server sends reminders to that name.
+// ================================================================
+let installPrompt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; });
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+function myName() { try { return localStorage.getItem('me') || ''; } catch { return ''; } }
+
+async function currentSub() {
+  if (!sync.on || !pushSupported()) return null;
+  const reg = await navigator.serviceWorker.getRegistration();
+  return reg ? reg.pushManager.getSubscription() : null;
+}
+
+function openNotify() { openModal('notifyModal'); renderNotify(); }
+
+// Friendly reminder each time the app opens on a phone that has notifications off.
+async function showNotifyNudge() {
+  const sub = await currentSub().catch(() => null);
+  if (sub || document.querySelector('.modal-overlay:not(.hidden)')) return;
+  openModal('nudgeModal');
+}
+
+async function renderNotify() {
+  const me = myName();
+  const sub = await currentSub().catch(() => null);
+  const p = 'font-size:0.8rem; color:#aaa; margin:6px 0 10px;';
+  const who = getResident(me);
+  let html = (sync.on && me ? `<div style="display:flex; align-items:center; gap:10px;">
+      ${me === 'Muskan' ? ghostSVG(30) : charSVG(who ? who.color : '#888', 34)}
+      <div style="font-size:0.85rem; color:#ccc;">Logged in as <strong style="color:#fff;">${esc(me)}</strong></div>
+    </div>` : '') + `<div class="em-section"><h4>🔔 Notifications</h4>`;
+
+  if (!sync.on) html += `<div style="${p}">Notifications work in the online app, not when the file is opened directly.</div>`;
+  else if (isIOS && !isStandalone()) html += `<div style="${p}">On iPhone, first add the app to your Home Screen (see below), then open it from the icon and come back here.</div>`;
+  else if (!pushSupported()) html += `<div style="${p}">This browser can't receive notifications. Try Chrome on Android, or install the app on iPhone (iOS 16.4+).</div>`;
+  else if (Notification.permission === 'denied') html += `<div style="${p}">Notifications are blocked. Allow them for this app in your phone's settings, then come back.</div>`;
+  else if (sub) html += `<div style="${p}">✅ On for <strong style="color:#fff;">${esc(me || '?')}</strong>: your chore reminders (morning, garbage in the evening, plus a nudge if the common area isn't done), sabotage alarms and house meetings.</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-teal" onclick="testPush()">Send me a test</button>
+        <button class="btn btn-ghost" onclick="disablePush()">Turn off</button>
+      </div>`;
+  else html += `<div style="${p}">Get your chore reminders and house alarms even when the app is closed.</div>
+      <button class="btn btn-green" onclick="enablePush()" ${me ? '' : 'disabled title="Pick your name first"'}>🔔 Turn on notifications</button>`;
+  html += `</div>`;
+
+  if (!isStandalone()) {
+    html += `<div class="em-section"><h4>📲 Install as app</h4>`;
+    if (installPrompt) html += `<button class="btn btn-teal" onclick="installApp()">📲 Install app</button>`;
+    else if (isIOS) html += `<div style="${p}">In <strong>Safari</strong>: tap <strong>Share</strong> (the square with an arrow) → <strong>Add to Home Screen</strong> → <strong>Add</strong>. Then open ApartmentOS from your Home Screen.</div>`;
+    else html += `<div style="${p}">Open your browser menu (⋮) and choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.</div>`;
+    html += `</div>`;
+  }
+  document.getElementById('notifyBody').innerHTML = html;
+}
+
+async function enablePush() {
+  const name = myName();
+  try {
+    if (await Notification.requestPermission() !== 'granted') { renderNotify(); return showToast('Notifications were not allowed.', 'warn'); }
+    const { key } = await (await api('push/key')).json();
+    if (!key) throw new Error('the server has no notification key yet');
+    const reg = await navigator.serviceWorker.register('/sw.js').then(() => navigator.serviceWorker.ready);
+    const sub = await reg.pushManager.getSubscription()
+      || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: fromB64url(key) });
+    const r = await api('push/subscribe', { method: 'POST', body: JSON.stringify({ name, subscription: sub.toJSON() }) });
+    if (!r.ok) throw new Error((await r.json()).error);
+    showToast(`🔔 Notifications on for <strong>${esc(name)}</strong>.`, 'success');
+  } catch (e) { showToast('Could not turn on notifications: ' + esc(e.message), 'error'); }
+  renderNotify();
+}
+
+async function disablePush() {
+  const sub = await currentSub().catch(() => null);
+  if (sub) {
+    await api('push/unsubscribe', { method: 'POST', body: JSON.stringify({ endpoint: sub.endpoint }) }).catch(() => {});
+    await sub.unsubscribe().catch(() => {});
+  }
+  showToast('Notifications turned off on this phone.', 'info');
+  renderNotify();
+}
+
+async function testPush() {
+  const sub = await currentSub().catch(() => null);
+  if (!sub) return renderNotify();
+  await api('push/test', { method: 'POST', body: JSON.stringify({ endpoint: sub.endpoint }) });
+  showToast('Test sent. It should arrive in a few seconds.', 'info');
+}
+
+async function installApp() {
+  if (!installPrompt) return;
+  installPrompt.prompt();
+  await installPrompt.userChoice.catch(() => {});
+  installPrompt = null;
+  renderNotify();
+}
+
+function fromB64url(str) {
+  const s = atob(str.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((str.length + 3) % 4));
+  return Uint8Array.from(s, c => c.charCodeAt(0));
+}
+
+async function syncPoll() {
+  if (document.hidden) return;
+  try {
+    await pushQueue;
+    const vers = await (await api('versions')).json();
+    let changed = false;
+    for (const k of SYNC_KEYS) {
+      const pending = JSON.stringify(state[k]) !== sync.sent[k];
+      if (!pending && (vers[k] || 0) > (sync.ver[k] || 0)) { await pullKey(k); changed = true; }
+    }
+    if (changed) refreshViews();
+  } catch {}
+}
+
+function refreshViews() {
+  renderAlertBanners();
+  updateTaskBar();
+  const page = document.querySelector('.page.active')?.id.replace('page-', '');
+  ({ map: renderMap, tasks: renderTasks, calendar: renderCalendar, reports: renderReports,
+     garbage: renderGarbage, purchases: renderPurchases, crew: renderCrew })[page]?.();
+}
+
+// ================================================================
+// AMONG US CHARACTER SVG
+// ================================================================
+function charSVG(color, size=50) {
+  const s = size;
+  const dark = darken(color);
+  return `<svg width="${s}" height="${Math.round(s*1.2)}" viewBox="0 0 50 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <ellipse cx="27" cy="57" rx="17" ry="2.6" fill="rgba(0,0,0,0.4)"/>
+    <!-- Backpack -->
+    <rect x="5" y="22" width="11" height="23" rx="4" fill="${dark}" stroke="#000" stroke-width="3"/>
+    <!-- Body with two legs -->
+    <path d="M13 26 C13 11 21 5 28 5 C37 5 42 12 42 25 L42 51 Q42 56 37.5 56 L33.5 56 Q30 56 30 52 L30 48.5 L25.5 48.5 L25.5 52 Q25.5 56 21.5 56 L17.5 56 Q13 56 13 51 Z"
+          fill="${color}" stroke="#000" stroke-width="3" stroke-linejoin="round"/>
+    <!-- Back and leg shading -->
+    <path d="M14.6 28 C14.6 40 15 47 15 51.5 Q15.4 54.4 18.5 54.4 L20 54.4 Q17.4 49 17.6 39 C17.8 31 18.6 25 21 20 Z" fill="${dark}"/>
+    <path d="M31.6 49.8 L40.4 49.8 L40.4 51 Q40.4 54.4 37.5 54.4 L33.5 54.4 Q31.6 54.4 31.6 52 Z" fill="${dark}"/>
+    <!-- Visor -->
+    <path d="M25 13 H37 A7.5 7.5 0 0 1 37 28 H25 A7.5 7.5 0 0 1 25 13 Z" fill="#6fa8c0" stroke="#000" stroke-width="3"/>
+    <path d="M25.5 14.6 H36.5 A5.9 5.9 0 0 1 42.3 19.4 Q34 22.5 20 20.2 A5.9 5.9 0 0 1 25.5 14.6 Z" fill="#bfe6f4"/>
+    <rect x="31" y="15.8" width="7" height="2.6" rx="1.3" fill="#fff"/>
+  </svg>`;
+}
+
+function darken(hex) {
+  // Simple darkening
+  const r = parseInt(hex.slice(1,3),16);
+  const g = parseInt(hex.slice(3,5),16);
+  const b = parseInt(hex.slice(5,7),16);
+  return `rgb(${Math.round(r*0.6)},${Math.round(g*0.6)},${Math.round(b*0.6)})`;
+}
+
+function getResident(name) {
+  return RESIDENTS.find(r => r.name === name) || { color:'#888', emoji:'👤' };
+}
+
+// ================================================================
+// NAVIGATION
+// ================================================================
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.target.classList.add('active');
+  event.target.scrollIntoView({ inline: 'nearest', block: 'nearest' }); // keep the tab visible in the swipeable bar
+
+  // Refresh page content
+  if (id === 'map') renderMap();
+  if (id === 'tasks') renderTasks();
+  if (id === 'calendar') renderCalendar();
+  if (id === 'reports') renderReports();
+  if (id === 'garbage') renderGarbage();
+  if (id === 'purchases') renderPurchases();
+  if (id === 'crew') renderCrew();
+}
+
+function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+// ================================================================
+// TOAST NOTIFICATIONS
+// ================================================================
+function showToast(msg, type='info') {
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  const colors = { info: '#00b4d8', success: '#2dc653', warn: '#ffd60a', error: '#e63946' };
+  t.className = 'toast';
+  t.style.borderColor = colors[type] || colors.info;
+  // The "📢 Captain" name tag comes from CSS; the icon shows the message type.
+  t.innerHTML = `${type==='success'?'✅':type==='warn'?'⚠️':type==='error'?'❌':'💬'} ${msg}`;
+  c.appendChild(t);
+  setTimeout(() => {
+    t.classList.add('leaving');
+    setTimeout(() => t.remove(), 300);
+  }, 3500);
+}
+
+// ================================================================
+// UTILITY
+// ================================================================
+// Local midnight today. Dates are compared in local time; toISOString() would shift them to UTC (the day before in Italy).
+function today() { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+function isoDate(d) {
+  d = new Date(d);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function formatDate(d) {
+  return new Date(d).toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'});
+}
+function isoToday() { return isoDate(today()); }
+
+// The old "kitchen floor" duty is now the common area, assigned by weekday.
+function getKitchenAssignee(date) { return commonAssignee(date); }
+
+// ================================================================
+// MAP PAGE
+// ================================================================
+function renderMap() {
+  // Kitchen today
+  const assignee = getKitchenAssignee(today());
+
+  // Today's date label
+  const dateLabel = document.getElementById('todayDateLabel');
+  if (dateLabel) dateLabel.textContent = formatDate(today());
+
+  // Kitchen duty card
+  const kitchenCard = document.getElementById('kitchenDutyCard');
+  if (kitchenCard && !assignee) {
+    kitchenCard.innerHTML = `<div style="font-size:0.85rem; color:#aaa;">🧹 ${FLOOR_SOON}.</div>`;
+  } else if (kitchenCard) {
+    const done = state.kitchenDone[isoToday()];
+    const r = getResident(assignee);
+    kitchenCard.innerHTML = `
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+        <div class="au-character" onclick="openCharModal('${assignee}')">${charSVG(r.color, 44)}</div>
+        <div>
+          <div style="font-weight:700; color:${r.color};">${assignee}</div>
+          <div style="font-size:0.75rem; color:#a8a8a8;">Common area cleaning</div>
+          ${done ? '<span class="badge badge-green">✓ Done today</span>' : '<span class="badge badge-yellow">⏳ Pending</span>'}
+        </div>
+      </div>
+      ${!done ? `<button class="btn btn-green" style="font-size:0.75rem;" onclick="markKitchenDone()">✅ Mark as Done</button>` : ''}
+    `;
+  }
+
+  // Garbage card: who puts the bins out tonight
+  const gc = document.getElementById('garbageDutyCard');
+  if (gc) {
+    const tonight = garbageFor(today());
+    gc.innerHTML = !tonight.length
+      ? `<div style="font-size:0.85rem; color:#aaa;">🗑️ No bins tonight.</div>`
+      : tonight.map(g => {
+          const r = getResident(g.name);
+          return `<div style="display:flex; gap:8px; align-items:center; margin-bottom:6px;">
+            <div class="au-character" onclick="openCharModal('${g.name}')">${charSVG(r.color, 40)}</div>
+            <div>
+              <div style="font-weight:700; color:${r.color};">${g.name}</div>
+              <div style="font-size:0.75rem; color:#aaa;">${WASTE_ICON[g.type]} ${g.type}, tonight</div>
+            </div>
+          </div>`;
+        }).join('');
+  }
+
+  // Crew strip
+  const strip = document.getElementById('crewStrip');
+  if (strip) {
+    strip.innerHTML = RESIDENTS.map(r => `
+      <div style="text-align:center; cursor:pointer;" onclick="openCharModal('${r.name}')">
+        <div class="au-character float">${charSVG(r.color, 48)}</div>
+        <div style="font-size:0.75rem; font-weight:600; color:${r.color}; margin-top:4px;">${r.name}</div>
+      </div>
+    `).join('');
+  }
+}
+
+function markKitchenDone() {
+  state.kitchenDone[isoToday()] = true;
+  saveState();
+  renderMap();
+  if (document.getElementById('page-tasks').classList.contains('active')) renderTasks();
+  showToast(`Common area marked as done for today! 🧹`, 'success');
+}
+
+// ================================================================
+// ROOM MODAL
+// ================================================================
+const ROOM_INFO = {
+  room1: { title: '🛏️ Room 1 — Ava', residents: ['Ava'] },
+  room2: { title: '🛏️ Room 2 — Leo & Mia', residents: ['Leo', 'Mia'] },
+  room3: { title: '🛏️ Room 3 — Sam & Omar', residents: ['Sam', 'Omar'] },
+  room4: { title: '🛏️ Room 4 — Kai', residents: ['Kai'] },
+  room5: { title: '🛏️ Room 5 — Zoe', residents: ['Zoe'] },
+  living: { title: '🛋️ Living Room', residents: RESIDENTS.map(r => r.name) },
+  kitchen: { title: '🍳 Kitchen', residents: RESIDENTS.map(r => r.name) },
+  bath1: { title: '🚿 Bathroom 1', residents: ['Leo', 'Mia', 'Zoe'] },
+  bath2: { title: '🚿 Bathroom 2', residents: ['Ava', 'Sam', 'Omar', 'Kai'] },
+};
+
+function openRoomModal(roomId) {
+  const info = ROOM_INFO[roomId];
+  if (!info) return;
+  document.getElementById('modalTitle').textContent = info.title;
+
+  let body = `<div style="display:flex; gap:12px; margin-bottom:16px; flex-wrap:wrap;">`;
+  body += info.residents.map(n => {
+    const r = getResident(n);
+    return `<div style="text-align:center; cursor:pointer;" onclick="closeModal('roomModal'); setTimeout(()=>openCharModal('${n}'), 50);">
+      ${charSVG(r.color, 48)}
+      <div style="font-size:0.75rem; color:${r.color}; font-weight:600; margin-top:4px;">${n}</div>
+    </div>`;
+  }).join('');
+  body += `</div>`;
+
+  // Room-specific info
+  if (roomId === 'kitchen') {
+    body += `<div style="font-size:0.8rem; color:#aaa; margin-bottom:12px; line-height:1.6;">
+      <strong style="color:var(--au-pink);">Common area (kitchen, living room, hallway):</strong><br>
+      Today: <strong style="color:var(--au-yellow);">${getKitchenAssignee(today()) || 'free day'}</strong><br>
+      <span style="color:#9a9a9a; font-size:0.75rem;">Gas stove & sink: Individual responsibility after each use.</span>
+    </div>`;
+    body += `<div style="font-size:0.75rem; font-weight:700; color:var(--au-teal); margin-bottom:8px;">This week's schedule:</div>`;
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(today()); d.setDate(d.getDate() + i);
+      const iso = isoDate(d);
+      const name = getKitchenAssignee(d);
+      const done = state.kitchenDone[iso];
+      const isToday = i === 0;
+      body += `<div class="rotation-item ${isToday?'current':'upcoming'}" style="${done?'opacity:0.5':''}">
+        <span style="font-size:0.75rem; color:#a8a8a8; width:70px; flex-shrink:0;">${formatDate(d)}</span>
+        <span style="color:${getResident(name).color}; font-weight:600;">${name || '<span style="color:#a8a8a8">free day</span>'}</span>
+        ${isToday ? '<span class="badge badge-teal">Today</span>' : ''}
+        ${done ? '<span class="badge badge-green">✓</span>' : ''}
+      </div>`;
+    }
+  } else if (roomId === 'bath1') {
+    body += `<div style="font-size:0.8rem; margin-bottom:8px; color:#aaa;">Every Sunday: Mia → Leo → Zoe</div>`;
+    nextSundays(6).forEach((d, i) => {
+      const who = bath1Assignee(d), done = state.bath1Done[isoDate(d)];
+      if (!who) return;
+      body += `<div class="rotation-item ${i === 0 ? 'current' : 'upcoming'}">
+        <span style="font-size:0.75rem; color:#a8a8a8; width:80px; flex-shrink:0;">${formatDate(d)}</span>
+        <span style="color:${getResident(who).color}; font-weight:600;">${who}</span>
+        ${i === 0 && !done ? '<span class="badge badge-teal">Next up</span>' : ''}
+        ${done ? '<span class="badge badge-green">✓ Done</span>' : ''}
+      </div>`;
+    });
+  } else if (roomId === 'bath2') {
+    if (state.bath2Schedule.length === 0) {
+      body += `<div style="color:#a8a8a8; font-size:0.8rem; padding:12px; text-align:center;">
+        No schedule set yet. <br>
+        <button class="btn btn-ghost" style="margin-top:8px; font-size:0.75rem;" onclick="closeModal('roomModal'); setTimeout(()=>openAddBath2Task(),50);">Add Schedule</button>
+      </div>`;
+    } else {
+      state.bath2Schedule.sort((a,b) => a.date.localeCompare(b.date)).forEach(s => {
+        body += `<div class="rotation-item upcoming">
+          <span style="font-size:0.75rem; color:#a8a8a8; width:80px;">${formatDate(s.date)}</span>
+          <span style="color:${getResident(s.resident).color}; font-weight:600;">${s.resident}</span>
+        </div>`;
+      });
+    }
+  }
+
+  document.getElementById('modalBody').innerHTML = body;
+  openModal('roomModal');
+}
+
+// ================================================================
+// CHARACTER MODAL
+// ================================================================
+function openCharModal(name) {
+  const r = getResident(name);
+  document.getElementById('charModalTitle').innerHTML = `
+    <span style="color:${r.color};">${r.emoji} ${name}</span>
+  `;
+
+  // Find upcoming tasks for this resident
+  let tasks = [];
+
+  // Kitchen duties (next 7 days)
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(today()); d.setDate(d.getDate() + i);
+    if (getKitchenAssignee(d) === name) {
+      const iso = isoDate(d);
+      tasks.push({ type: '🧹 Common area', date: formatDate(d), done: !!state.kitchenDone[iso] });
+    }
+  }
+
+  // Bathroom 1 (next 3 Sundays = one full round)
+  nextSundays(3).forEach(d => {
+    if (bath1Assignee(d) === name) tasks.push({ type: '🚿 Bathroom 1 Cleaning', date: formatDate(d), done: !!state.bath1Done[isoDate(d)] });
+  });
+
+  // Bathroom 2
+  state.bath2Schedule.forEach(s => {
+    if (s.resident === name) {
+      tasks.push({ type: '🚿 Bathroom 2 Cleaning', date: formatDate(s.date), done: false });
+    }
+  });
+
+  // Garbage
+  GARBAGE_WEEK.forEach((list, day) => list.forEach(([who, type]) => {
+    if (who === name) tasks.push({ type: `🗑️ Garbage: ${WASTE_ICON[type]} ${type}`, date: `Every ${DAY_NAMES[day]} night`, done: false });
+  }));
+
+  let body = `
+    <div style="text-align:center; margin-bottom:16px;">
+      <div class="au-character float" style="display:inline-block;">${charSVG(r.color, 80)}</div>
+      <div style="font-size:0.9rem; font-weight:700; color:${r.color}; margin-top:8px;">${name}</div>
+      <div style="font-size:0.75rem; color:#a8a8a8;">Room ${r.room}</div>
+    </div>
+    <div style="font-size:0.85rem; font-weight:700; color:var(--au-teal); margin-bottom:10px;">📋 Upcoming Tasks</div>
+  `;
+
+  if (tasks.length === 0) {
+    body += `<div style="color:#a8a8a8; font-size:0.8rem; text-align:center; padding:12px;">No upcoming tasks this week 🎉</div>`;
+  } else {
+    tasks.forEach(t => {
+      body += `<div class="task-item">
+        <div class="task-check ${t.done?'done':''}"></div>
+        <div>
+          <div style="font-size:0.8rem; font-weight:600;">${t.type}</div>
+          <div style="font-size:0.75rem; color:#a8a8a8;">${t.date}</div>
+        </div>
+        ${t.done ? '<span class="badge badge-green" style="margin-left:auto;">Done</span>' : '<span class="badge badge-yellow" style="margin-left:auto;">Pending</span>'}
+      </div>`;
+    });
+  }
+
+  // Purchases by this person
+  const myPurchases = state.purchases.filter(p => p.buyer === name && p.type !== 'payment');
+  if (myPurchases.length > 0) {
+    const total = myPurchases.reduce((s,p) => s + parseFloat(p.cost||0), 0);
+    body += `<div style="font-size:0.85rem; font-weight:700; color:var(--au-teal); margin:12px 0 8px;">🛒 Purchases (€${total.toFixed(2)} total)</div>`;
+    myPurchases.forEach(p => {
+      body += `<div style="font-size:0.75rem; color:#aaa; padding:4px 0; border-bottom:1px solid rgba(255,255,255,0.05);">
+        ${formatDate(p.date)} — ${esc(p.item)} — €${parseFloat(p.cost).toFixed(2)}
+      </div>`;
+    });
+  }
+
+  document.getElementById('charModalBody').innerHTML = body;
+  openModal('charModal');
+}
+
+// ================================================================
+// TASKS PAGE
+// ================================================================
+function renderTasks() {
+  // Kitchen rotation (next 14 days)
+  const kList = document.getElementById('kitchenRotationList');
+  renderCommonPicker();
+  if (kList) {
+    let html = '';
+    for (let i = 0; i < 14; i++) {
+      const d = new Date(today()); d.setDate(d.getDate() + i);
+      const iso = isoDate(d);
+      const name = getKitchenAssignee(d);
+      const done = state.kitchenDone[iso];
+      const isToday = i === 0;
+      const r = getResident(name);
+      if (!name) { // free day nobody has picked yet
+        html += `<div class="task-item" style="opacity:0.6;"><div style="flex:1; font-size:0.8rem; color:#a8a8a8;">${formatDate(d)}${isToday?' — Today':''}: free day, nobody picked it yet</div></div>`;
+        continue;
+      }
+      html += `<div class="task-item ${isToday?'':''}">
+        <div class="task-check ${done?'done':''}" onclick="toggleKitchenDay('${iso}')"></div>
+        <div style="display:flex; gap:6px; align-items:center; flex:1;">
+          ${charSVG(r.color, 28)}
+          <div>
+            <div style="font-size:0.8rem; font-weight:600; color:${r.color};">${name}</div>
+            <div style="font-size:0.75rem; color:#a8a8a8;">${formatDate(d)}${isToday?' — Today':''}</div>
+          </div>
+        </div>
+        ${isToday ? '<span class="badge badge-teal">Today</span>' : ''}
+        ${done ? '<span class="badge badge-green">✓ Done</span>' : ''}
+      </div>`;
+    }
+    kList.innerHTML = html;
+  }
+
+  // Bath1: next 6 Sundays
+  const b1List = document.getElementById('bath1ScheduleList');
+  if (b1List) {
+    b1List.innerHTML = nextSundays(6).map((d, i) => {
+      const who = bath1Assignee(d);
+      if (!who) return '';
+      const iso = isoDate(d), done = state.bath1Done[iso], r = getResident(who);
+      return `<div class="task-item">
+        <div class="task-check ${done?'done':''}" onclick="toggleBath1('${iso}')"></div>
+        <div style="display:flex; gap:6px; align-items:center; flex:1;">
+          ${charSVG(r.color, 28)}
+          <div>
+            <div style="font-size:0.8rem; font-weight:600; color:${r.color};">${who}</div>
+            <div style="font-size:0.75rem; color:#a8a8a8;">${formatDate(d)}</div>
+          </div>
+        </div>
+        ${i === 0 && !done ? '<span class="badge badge-yellow">⬆ Next</span>' : ''}
+        ${done ? '<span class="badge badge-green">✓</span>' : ''}
+      </div>`;
+    }).join('');
+  }
+
+  // Bath2
+  const b2Btn = document.getElementById('bath2BookBtn');
+  if (b2Btn) b2Btn.style.display = BATH2_PEOPLE.includes(myName()) ? '' : 'none';
+  const b2List = document.getElementById('bath2ScheduleList');
+  if (b2List) {
+    if (state.bath2Schedule.length === 0) {
+      b2List.innerHTML = `<div style="color:#a8a8a8; font-size:0.8rem; padding:8px; text-align:center;">No days booked yet. Ava, Sam, Omar and Kai: tap below to book yours.</div>`;
+    } else {
+      let html = '';
+      state.bath2Schedule.sort((a,b) => a.date.localeCompare(b.date)).forEach((s, i) => {
+        const r = getResident(s.resident);
+        const mine = s.resident === myName(); // only the person who booked can tick or cancel it
+        html += `<div class="task-item">
+          <div class="task-check ${s.done?'done':''}" ${mine ? `onclick="toggleBath2(${i})"` : 'style="cursor:default; opacity:0.5;"'}></div>
+          <div style="display:flex; gap:6px; align-items:center; flex:1;">
+            ${charSVG(r.color, 28)}
+            <div>
+              <div style="font-size:0.8rem; font-weight:600; color:${r.color};">${s.resident}</div>
+              <div style="font-size:0.75rem; color:#a8a8a8;">${formatDate(s.date)}</div>
+            </div>
+          </div>
+          ${s.done ? '<span class="badge badge-green">✓</span>' : ''}
+          ${mine ? `<button onclick="removeBath2(${i})" aria-label="Cancel my booking" style="background:none;border:none;color:#ff7a84;cursor:pointer;font-size:0.9rem;min-width:44px;min-height:44px;">✕</button>` : ''}
+        </div>`;
+      });
+      b2List.innerHTML = html;
+    }
+  }
+}
+
+// Sam, Omar and Zoe each pick one free weekday for the common area.
+function renderCommonPicker() {
+  const box = document.getElementById('commonPickBox');
+  if (!box) return;
+  const picks = state.commonPicks || {};
+  const taken = d => COMMON_FIXED[d] || Object.keys(picks).find(n => picks[n] === d);
+  const free = [0, 1, 2, 3, 4, 5, 6].filter(d => !taken(d));
+  const me = myName();
+  let html = `<div style="font-size:0.8rem; color:#aaa; line-height:1.7;">`
+    + [1, 2, 3, 4, 5, 6, 0].map(d => `${DAY_NAMES[d].slice(0, 3)}: <strong style="color:${taken(d) ? getResident(taken(d)).color : '#a8a8a8'};">${taken(d) || 'free'}</strong>`).join(' · ')
+    + `</div>`;
+  if (COMMON_PICKERS.includes(me)) {
+    const mine = picks[me];
+    html += `<div style="display:flex; gap:8px; align-items:center; margin-top:10px; flex-wrap:wrap;">
+      <label for="commonPickSel" style="font-size:0.8rem; color:#fff;">Your day:</label>
+      <select class="input" id="commonPickSel" style="width:auto;" onchange="pickCommonDay(this.value)">
+        <option value="">${mine === undefined ? 'Pick a day…' : 'No day'}</option>
+        ${[...(mine === undefined ? [] : [mine]), ...free].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7))
+          .map(d => `<option value="${d}" ${d === mine ? 'selected' : ''}>${DAY_NAMES[d]}</option>`).join('')}
+      </select>
+    </div>`;
+  } else if (COMMON_PICKERS.some(n => picks[n] === undefined)) {
+    html += `<div style="font-size:0.75rem; color:#a8a8a8; margin-top:6px;">Waiting for ${COMMON_PICKERS.filter(n => picks[n] === undefined).join(', ')} to pick a day.</div>`;
+  }
+  box.innerHTML = html;
+}
+function pickCommonDay(value) {
+  const me = myName();
+  if (!COMMON_PICKERS.includes(me)) return;
+  const day = value === '' ? undefined : Number(value);
+  const owner = Object.keys(state.commonPicks).find(n => state.commonPicks[n] === day && n !== me);
+  if (day !== undefined && (COMMON_FIXED[day] || owner)) { showToast('Someone just took that day. Pick another.', 'warn'); return renderTasks(); }
+  if (day === undefined) delete state.commonPicks[me]; else state.commonPicks[me] = day;
+  saveState(); renderTasks(); renderMap();
+  showToast(day === undefined ? 'Common area day removed.' : `🧹 Your common area day: <strong>${DAY_NAMES[day]}</strong>`, 'success');
+}
+
+function toggleKitchenDay(iso) {
+  state.kitchenDone[iso] = !state.kitchenDone[iso];
+  saveState();
+  renderTasks();
+  if (state.kitchenDone[iso] && iso === isoToday()) {
+    showToast('Common area marked done! 🧹', 'success');
+    renderMap();
+  }
+}
+function toggleBath1(iso) {
+  state.bath1Done[iso] = !state.bath1Done[iso];
+  saveState();
+  renderTasks();
+}
+function toggleBath2(i) {
+  if (state.bath2Schedule[i]?.resident !== myName()) return;
+  state.bath2Schedule[i].done = !state.bath2Schedule[i].done;
+  saveState();
+  renderTasks();
+}
+function removeBath2(i) {
+  if (state.bath2Schedule[i]?.resident !== myName()) return;
+  state.bath2Schedule.splice(i, 1);
+  saveState();
+  renderTasks();
+}
+
+function openAddBath2Task() {
+  document.getElementById('b2Date').value = isoToday();
+  document.getElementById('b2Who').textContent = myName();
+  openModal('bath2Modal');
+}
+function addBath2Task() {
+  const res = myName(); // you can only book for yourself
+  const date = document.getElementById('b2Date').value;
+  if (!BATH2_PEOPLE.includes(res)) { showToast('Only Ava, Sam, Omar and Kai book Bathroom 2.', 'warn'); return; }
+  if (!date) { showToast('Please pick a date', 'warn'); return; }
+  state.bath2Schedule.push({ resident: res, date, done: false });
+  saveState();
+  closeModal('bath2Modal');
+  renderTasks();
+  showToast(`Bathroom 2 day booked for ${res}`, 'success');
+}
+
+// ================================================================
+// CALENDAR PAGE
+// ================================================================
+let calView = 'month';
+
+function setCalView(v) {
+  calView = v;
+  document.querySelectorAll('#page-calendar .btn').forEach(b => {
+    b.className = b.id === `btn${v.charAt(0).toUpperCase()+v.slice(1)}View` ? 'btn btn-teal' : 'btn btn-ghost';
+  });
+  renderCalendar();
+}
+
+function calNav(dir) {
+  const d = state.calDate;
+  if (calView === 'month') d.setMonth(d.getMonth() + dir);
+  else if (calView === 'week') d.setDate(d.getDate() + dir*7);
+  else d.setDate(d.getDate() + dir);
+  state.calDate = new Date(d);
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const label = document.getElementById('calLabel');
+  const container = document.getElementById('calContainer');
+  if (!label || !container) return;
+
+  const d = state.calDate;
+
+  if (calView === 'month') {
+    label.textContent = d.toLocaleDateString('en-GB', { month:'long', year:'numeric' });
+    renderMonthView(container, d);
+  } else if (calView === 'week') {
+    label.textContent = `Week of ${formatDate(getWeekStart(d))}`;
+    renderWeekView(container, d);
+  } else {
+    label.textContent = formatDate(d);
+    renderDayView(container, d);
+  }
+  renderUpcoming();
+}
+
+function getWeekStart(d) {
+  const s = new Date(d);
+  s.setDate(s.getDate() - s.getDay() + 1);
+  return s;
+}
+
+function getTasksForDate(d) {
+  const iso = isoDate(d);
+  const tasks = [];
+
+  // Kitchen
+  const cook = getKitchenAssignee(d);
+  if (cook) tasks.push({ label: `🧹 ${cook}`, type:'kitchen',
+    done: !!state.kitchenDone[iso], color: '#ff6b9d' });
+
+  // Bath1
+  const b1 = bath1Assignee(d);
+  if (b1) tasks.push({ label:`🚿 ${b1}`, type:'bath1', done: !!state.bath1Done[iso], color:'#00f5d4' });
+
+  // Bath2
+  state.bath2Schedule.forEach(s => {
+    if (s.date === iso) tasks.push({ label:`🚿 ${s.resident}`, type:'bath2', done:s.done, color:'#9ef01a' });
+  });
+
+  return tasks;
+}
+
+function renderMonthView(container, d) {
+  const year = d.getFullYear(), month = d.getMonth();
+  const firstDay = new Date(year, month, 1);
+  const lastDay = new Date(year, month+1, 0);
+  const startDow = (firstDay.getDay() + 6) % 7; // Monday start
+  const todayISO = isoToday();
+
+  let html = `
+    <div class="cal-grid" style="margin-bottom:8px;">
+      ${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d =>
+        `<div style="text-align:center; font-size:0.75rem; color:#9a9a9a; padding:4px; font-weight:700;">${d}</div>`
+      ).join('')}
+    </div>
+    <div class="cal-grid">`;
+
+  // Empty cells
+  for (let i = 0; i < startDow; i++) html += `<div></div>`;
+
+  for (let day = 1; day <= lastDay.getDate(); day++) {
+    const date = new Date(year, month, day);
+    const iso = isoDate(date);
+    const tasks = getTasksForDate(date);
+    const isToday = iso === todayISO;
+    const hasDone = tasks.some(t => t.done);
+    const hasPending = tasks.some(t => !t.done);
+
+    html += `<div class="cal-day ${isToday?'today':''} ${hasPending?'has-task':''} ${hasDone&&!hasPending?'has-task done-task':''}"
+      title="${tasks.map(t=>t.label).join(', ')}"
+      onclick="state.calDate=new Date(${year},${month},${day}); setCalView('day')">
+      <span>${day}</span>
+    </div>`;
+  }
+
+  html += `</div>
+    <div style="margin-top:12px; display:flex; gap:12px; font-size:0.75rem; color:#9a9a9a;">
+      <span>🟡 Pending task</span>
+      <span>🟢 All done</span>
+      <span style="color:var(--au-teal);">■ Today</span>
+      <span>Click day for details</span>
+    </div>`;
+
+  container.innerHTML = html;
+}
+
+function renderWeekView(container, d) {
+  const ws = getWeekStart(d);
+  let html = `<div style="display:grid; grid-template-columns: repeat(7, 1fr); gap:6px;">`;
+  for (let i = 0; i < 7; i++) {
+    const day = new Date(ws); day.setDate(ws.getDate() + i);
+    const tasks = getTasksForDate(day);
+    const isToday = isoDate(day) === isoToday();
+    html += `<div style="border-radius:8px; padding:8px; border:1px solid ${isToday?'var(--au-teal)':'rgba(255,255,255,0.08)'};
+      background:${isToday?'rgba(0,180,216,0.08)':'rgba(255,255,255,0.02)'};">
+      <div style="font-size:0.75rem; font-weight:700; color:${isToday?'var(--au-teal)':'#888'}; margin-bottom:4px;">
+        ${day.toLocaleDateString('en-GB',{weekday:'short'})}<br>
+        <span style="font-size:0.8rem; color:${isToday?'var(--au-teal)':'#ccc'};">${day.getDate()}</span>
+      </div>
+      ${tasks.map(t=>`<div style="font-size:0.75rem; color:${t.done?'var(--au-green)':t.color};
+        padding:2px; border-radius:3px; margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+        ${t.done?'✓ ':''}${t.label}
+      </div>`).join('')}
+    </div>`;
+  }
+  html += `</div>`;
+  container.innerHTML = html;
+}
+
+function renderDayView(container, d) {
+  const tasks = getTasksForDate(d);
+  const isToday = isoDate(d) === isoToday();
+  let html = `<div style="font-size:0.9rem; font-weight:700; color:${isToday?'var(--au-teal)':'#ccc'}; margin-bottom:12px;">
+    ${formatDate(d)}${isToday?' — Today':''}
+  </div>`;
+  if (tasks.length === 0) {
+    html += `<div style="color:#a8a8a8; font-size:0.8rem; text-align:center; padding:20px;">No tasks for this day.</div>`;
+  } else {
+    tasks.forEach(t => {
+      html += `<div class="task-item">
+        <div class="task-check ${t.done?'done':''}"></div>
+        <div>
+          <div style="font-size:0.8rem; font-weight:600; color:${t.color};">${t.label}</div>
+          <div style="font-size:0.75rem; color:#a8a8a8;">${t.type}</div>
+        </div>
+        ${t.done ? '<span class="badge badge-green">Done</span>' : '<span class="badge badge-yellow">Pending</span>'}
+      </div>`;
+    });
+  }
+  container.innerHTML = html;
+}
+
+function renderUpcoming() {
+  const ul = document.getElementById('upcomingList');
+  if (!ul) return;
+  let items = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(today()); d.setDate(d.getDate() + i);
+    const tasks = getTasksForDate(d);
+    tasks.forEach(t => {
+      if (!t.done) items.push({ date: formatDate(d), ...t, dayOffset: i });
+    });
+  }
+  if (items.length === 0) {
+    ul.innerHTML = `<div style="color:#a8a8a8; font-size:0.8rem; padding:8px;">All caught up! 🎉</div>`;
+    return;
+  }
+  ul.innerHTML = items.slice(0,10).map(t => `
+    <div style="display:flex; align-items:center; gap:10px; padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.05);">
+      <span style="font-size:0.75rem; color:#a8a8a8; width:80px; flex-shrink:0;">${t.date}</span>
+      <span style="font-size:0.8rem; color:${t.color};">${t.label}</span>
+      ${t.dayOffset===0?'<span class="badge badge-teal">Today</span>':
+        t.dayOffset===1?'<span class="badge badge-yellow">Tomorrow</span>':''}
+    </div>`).join('');
+}
+
+// ================================================================
+// REPORTS PAGE
+// ================================================================
+function renderReports() {
+  const feed = document.getElementById('reportsFeed');
+  if (!feed) return;
+  if (state.reports.length === 0) {
+    feed.innerHTML = `<div style="color:#a8a8a8; font-size:0.8rem; text-align:center; padding:20px;">No reports yet. 🎉</div>`;
+    return;
+  }
+  feed.innerHTML = [...state.reports].reverse().map(r => `
+    <div class="photo-report">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <div style="font-size:0.85rem; font-weight:700; color:var(--au-pink);">📍 ${esc(r.area)}</div>
+        <span class="photo-anon-badge">🕵️ Anonymous</span>
+      </div>
+      ${/^data:image\/[a-z]+;base64,[A-Za-z0-9+/=]+$/.test(r.photoUrl || '') ? `<img src="${r.photoUrl}" style="width:100%; max-height:200px; object-fit:cover; border-radius:6px; margin-bottom:8px;">` : ''}
+      ${r.note ? `<div style="font-size:0.8rem; color:#aaa;">${esc(r.note)}</div>` : ''}
+      <div style="font-size:0.75rem; color:#9a9a9a; margin-top:6px;">${new Date(r.time).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div>
+    </div>`).join('');
+}
+
+function submitReport() {
+  const area = document.getElementById('reportArea').value;
+  const note = document.getElementById('reportNote').value;
+  const fileInput = document.getElementById('reportPhoto');
+
+  if (!area) { showToast('Please select an area', 'warn'); return; }
+
+  const processReport = (photoUrl) => {
+    state.reports.push({
+      id: Date.now(), area, note, time: new Date().toISOString(), photoUrl: photoUrl || null
+    });
+    saveState();
+    // Reset form
+    document.getElementById('reportArea').value = '';
+    document.getElementById('reportNote').value = '';
+    document.getElementById('reportPhoto').value = '';
+    renderReports();
+    showToast('Report submitted anonymously 🕵️', 'success');
+  };
+
+  if (fileInput.files[0]) {
+    // Shrink to max 640px JPEG (~50 KB) so shared data stays small.
+    // shortcut: photos live inside the reports list (server cap ~1.5 MB ≈ 25 photos); move to R2 if the house keeps many.
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, 640 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src);
+      processReport(c.toDataURL('image/jpeg', 0.6));
+    };
+    img.onerror = () => showToast('Could not read that photo.', 'error');
+    img.src = URL.createObjectURL(fileInput.files[0]);
+  } else {
+    processReport(null);
+  }
+}
+
+// ================================================================
+// GARBAGE PAGE
+// ================================================================
+function renderGarbage() {
+  const ctDiv = document.getElementById('garbageCurrentTurn');
+  if (ctDiv) {
+    const tonight = garbageFor(today());
+    ctDiv.innerHTML = !tonight.length ? `<div style="color:#aaa;">No bins tonight 🎉</div>` : tonight.map(g => {
+      const r = getResident(g.name);
+      return `<div style="display:flex; gap:12px; align-items:center; margin-bottom:8px;">
+        <div class="au-character float" onclick="openCharModal('${g.name}')">${charSVG(r.color, 56)}</div>
+        <div>
+          <div style="font-size:1.2rem; font-weight:800; color:${r.color};">${g.name}</div>
+          <div style="font-size:0.85rem; color:#ddd;">${WASTE_ICON[g.type]} ${g.type}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  const rList = document.getElementById('garbageRotationList');
+  if (rList) {
+    const todayDay = today().getDay();
+    rList.innerHTML = [1, 2, 3, 4, 5, 6, 0].map(day => {
+      const list = GARBAGE_WEEK[day], isToday = day === todayDay;
+      return `<div class="rotation-item ${isToday ? 'current' : 'upcoming'}">
+        <span style="width:90px; flex-shrink:0; font-weight:600; color:${isToday ? 'var(--au-yellow)' : '#aaa'};">${DAY_NAMES[day]}</span>
+        <span style="color:#ddd;">${list.length ? list.map(([n, t]) => `<strong style="color:${getResident(n).color};">${n}</strong> ${WASTE_ICON[t]} ${t}`).join(' · ') : '<span style="color:#a8a8a8;">nothing</span>'}</span>
+        ${isToday ? '<span class="badge badge-teal" style="margin-left:auto;">Tonight</span>' : ''}
+      </div>`;
+    }).join('');
+  }
+}
+
+// ================================================================
+// PURCHASES PAGE
+// ================================================================
+function renderPurchases() {
+  renderPurchaseTable();
+  renderCostSummary();
+}
+
+function renderPurchaseTable() {
+  const tbody = document.getElementById('purchaseTableBody');
+  if (!tbody) return;
+  if (state.purchases.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#a8a8a8; padding:20px;">No purchases yet.</td></tr>`;
+    return;
+  }
+  const typeLabels = { shared:'🤝 Shared', reimburse:'💸 Reimburse', personal:'👤 Personal', payment:'💶 Payment' };
+  tbody.innerHTML = [...state.purchases].reverse().map((p, i) => {
+    const r = getResident(p.buyer);
+    return `<tr>
+      <td style="color:#a8a8a8;">${formatDate(p.date)}</td>
+      <td style="font-weight:600;">${esc(p.item)}</td>
+      <td>
+        <div style="display:flex; align-items:center; gap:4px;">
+          <span style="color:${r.color};">${esc(p.buyer)}</span>${p.to ? ` → <span style="color:${getResident(p.to).color};">${esc(p.to)}</span>` : ''}
+        </div>
+      </td>
+      <td style="color:var(--au-yellow); font-weight:600;">€${parseFloat(p.cost).toFixed(2)}</td>
+      <td><span class="badge badge-teal" style="font-size:0.75rem;">${typeLabels[p.type]||p.type}</span></td>
+      <td style="color:#a8a8a8; font-size:0.75rem;">${esc(p.notes||'—')}</td>
+      <td><button onclick="deletePurchase(${state.purchases.length-1-i})" aria-label="Delete purchase" style="background:none;border:none;color:#ff7a84;cursor:pointer;font-size:0.9rem;min-width:44px;min-height:44px;">✕</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderCostSummary() {
+  const el = document.getElementById('costSummary');
+  if (!el) return;
+  const sharedPurchases = state.purchases.filter(p => p.type === 'shared');
+  const totalShared = sharedPurchases.reduce((s,p) => s+parseFloat(p.cost||0), 0);
+  const perPerson = totalShared / 7;
+  const byPerson = {};
+  RESIDENTS.forEach(r => byPerson[r.name] = 0);
+  sharedPurchases.forEach(p => { byPerson[p.buyer] = (byPerson[p.buyer]||0) + parseFloat(p.cost||0); });
+  // Paying someone back moves money from what the payer owes to what the receiver is owed.
+  const settled = {};
+  RESIDENTS.forEach(r => settled[r.name] = 0);
+  state.purchases.filter(p => p.type === 'payment' && p.to).forEach(p => {
+    const c = parseFloat(p.cost || 0);
+    settled[p.buyer] = (settled[p.buyer] || 0) + c;
+    settled[p.to] = (settled[p.to] || 0) - c;
+  });
+
+  let html = `<div style="margin-bottom:12px; color:#aaa; font-size:0.8rem;">
+    Total shared expenses: <strong style="color:var(--au-yellow);">€${totalShared.toFixed(2)}</strong>
+    &nbsp;|&nbsp; Per person (7 residents): <strong style="color:var(--au-teal);">€${perPerson.toFixed(2)}</strong>
+  </div><div style="display:flex; flex-direction:column; gap:6px;">`;
+
+  RESIDENTS.forEach(r => {
+    const paid = byPerson[r.name] || 0;
+    const balance = paid - perPerson + settled[r.name];
+    html += `<div style="display:flex; align-items:center; gap:8px;">
+      ${charSVG(r.color, 24)}
+      <span style="color:${r.color}; font-weight:600; width:70px; font-size:0.8rem;">${r.name}</span>
+      <div class="progress-bar" style="flex:1;">
+        <div class="progress-fill" style="width:${Math.min(100,totalShared>0?paid/totalShared*100:0)}%;"></div>
+      </div>
+      <span style="font-size:0.75rem; color:#aaa; width:50px; text-align:right;">€${paid.toFixed(2)}</span>
+      <span style="font-size:0.75rem; width:70px; text-align:right; color:${balance>=0?'var(--au-green)':'#ff7a84'};">
+        ${balance>=0?'+':''}€${balance.toFixed(2)}
+      </span>
+    </div>`;
+  });
+  html += `</div>`;
+  debts = pairDebts();
+  html += `<div style="margin:16px 0 8px; font-weight:700; color:var(--au-teal);">🤝 Who owes whom</div>`;
+  html += debts.length ? debts.map((d, i) => `<div style="display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.05);">
+      <span style="flex:1;"><strong style="color:${getResident(d.from).color};">${esc(d.from)}</strong> owes
+        <strong style="color:${getResident(d.to).color};">${esc(d.to)}</strong>
+        <strong style="color:var(--au-yellow);">€${d.amt.toFixed(2)}</strong></span>
+      ${d.from === myName() ? `<button class="btn btn-teal" style="min-height:44px; padding:6px 12px;" onclick="settleUp(${i})">Settle up</button>` : ''}
+    </div>`).join('') : `<div style="color:#a8a8a8;">✅ All settled up.</div>`;
+  el.innerHTML = html;
+}
+
+// Splitwise-style pair balances: each shared purchase means everyone owes the buyer 1/7th,
+// and a payment cancels that much of what the payer owes the receiver. Netted per pair.
+let debts = [];
+function pairDebts() {
+  const owe = {};
+  const add = (a, b, c) => { if (a !== b) owe[a + '|' + b] = (owe[a + '|' + b] || 0) + c; };
+  state.purchases.forEach(p => {
+    const c = parseFloat(p.cost || 0);
+    if (p.type === 'shared') RESIDENTS.forEach(r => add(r.name, p.buyer, c / RESIDENTS.length));
+    if (p.type === 'payment' && p.to) add(p.to, p.buyer, c);
+  });
+  const out = [];
+  RESIDENTS.forEach(({ name: a }, i) => RESIDENTS.slice(i + 1).forEach(({ name: b }) => {
+    const net = (owe[a + '|' + b] || 0) - (owe[b + '|' + a] || 0);
+    if (Math.abs(net) >= 0.005) out.push(net > 0 ? { from: a, to: b, amt: net } : { from: b, to: a, amt: -net });
+  }));
+  return out;
+}
+
+function settleUp(i) {
+  const d = debts[i];
+  if (!d || d.from !== myName()) return; // only the person paying can settle up
+  const amt = Math.round(d.amt * 100) / 100;
+  if (!confirm(`Record that ${d.from} paid ${d.to} €${amt.toFixed(2)}?`)) return;
+  state.purchases.push({ id: Date.now(), date: isoToday(), item: 'Settle up', buyer: d.from, to: d.to, cost: amt, type: 'payment', notes: '' });
+  saveState();
+  renderPurchases();
+  showToast(`${d.from} paid ${d.to} €${amt.toFixed(2)} ✅`, 'success');
+}
+
+function addPurchase() {
+  const buyer = document.getElementById('purchaseBuyer').value;
+  const item = document.getElementById('purchaseItem').value;
+  const cost = parseFloat(document.getElementById('purchaseCost').value);
+  const date = document.getElementById('purchaseDate').value || isoToday();
+  const type = document.getElementById('purchaseType').value;
+  const notes = document.getElementById('purchaseNotes').value;
+  const to = type === 'payment' ? document.getElementById('purchaseTo').value : '';
+  if (!buyer || !item || isNaN(cost) || cost <= 0) {
+    showToast('Please fill in buyer, item and cost', 'warn'); return;
+  }
+  if (type === 'payment' && (!to || to === buyer)) { showToast('Pick who received the payment', 'warn'); return; }
+  if (type === 'payment' && buyer !== myName()) { showToast('You can only record payments you made yourself', 'warn'); return; }
+  state.purchases.push({ id: Date.now(), date, item, buyer, cost, type, notes, ...(to && { to }) });
+  saveState();
+  // Reset
+  ['purchaseBuyer','purchaseItem','purchaseCost','purchaseNotes'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  renderPurchases();
+  showToast(`Purchase recorded: ${item} by ${buyer} ✅`, 'success');
+}
+
+function deletePurchase(idx) {
+  const realIdx = state.purchases.length - 1 - idx;
+  if (confirm(`Delete "${state.purchases[realIdx].item}"?`)) {
+    state.purchases.splice(realIdx, 1);
+    saveState();
+    renderPurchases();
+  }
+}
+
+// ================================================================
+// CREW PAGE
+// ================================================================
+// Who has joined / turned on notifications, from the server. Refreshed at most every 30s while Crew is open.
+let crewStatus = {};
+let crewStatusAt = 0;
+async function refreshCrewStatus() {
+  if (!sync.on || Date.now() - crewStatusAt < 30000) return;
+  crewStatusAt = Date.now();
+  try {
+    const next = await (await api('crew-status')).json();
+    if (JSON.stringify(next) !== JSON.stringify(crewStatus)) { crewStatus = next; renderCrew(); }
+  } catch {}
+}
+function statusBadges(name) {
+  const st = crewStatus[name];
+  if (!st) return '';
+  return `<div style="display:flex; gap:4px; justify-content:center; flex-wrap:wrap; margin-top:6px;">
+    <span class="badge" style="color:${st.joined ? '#2dc653' : '#999'};">${st.joined ? '✅ Joined' : '⏳ Not yet'}</span>
+    <span class="badge" style="color:${st.notifications ? '#00b4d8' : '#999'};">${st.notifications ? '🔔 On' : '🔕 Off'}</span>
+  </div>`;
+}
+
+function renderCrew() {
+  const grid = document.getElementById('crewGrid');
+  if (!grid) return;
+  refreshCrewStatus();
+  const sum = document.getElementById('crewSummary');
+  const all = Object.values(crewStatus);
+  if (sum) sum.textContent = all.length
+    ? `${all.filter(x => x.joined).length} of ${all.length} joined · ${all.filter(x => x.notifications).length} with notifications on`
+    : '';
+  grid.innerHTML = RESIDENTS.map(r => {
+    // Count upcoming tasks
+    let taskCount = 0;
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(today()); d.setDate(d.getDate() + i);
+      const iso = isoDate(d);
+      if (getKitchenAssignee(d) === r.name && !state.kitchenDone[iso]) taskCount++;
+    }
+    nextSundays(1).forEach(d => { if (bath1Assignee(d) === r.name && !state.bath1Done[isoDate(d)]) taskCount++; });
+    state.bath2Schedule.forEach(s => {
+      if (s.resident === r.name && !s.done) taskCount++;
+    });
+    if (GARBAGE_WEEK.some(list => list.some(([n]) => n === r.name))) taskCount++; // weekly garbage night
+
+    const tilt = ((r.name.length * 37) % 7) - 3; // stable small tilt per person
+    return `<div class="card polaroid" style="text-align:center; cursor:pointer; transform:rotate(${tilt}deg);"
+      onclick="openCharModal('${r.name}')">
+      <div class="photo"><div class="au-character float" style="display:inline-block;">
+        ${charSVG(r.color, 64)}
+      </div></div>
+      <div class="name" style="color:${r.color};">${r.name}</div>
+      <div style="font-size:0.75rem; color:#444; margin-bottom:8px;">Room ${r.room} ${r.emoji}</div>
+      ${taskCount > 0 ?
+        `<span class="badge badge-yellow">${taskCount} task${taskCount>1?'s':''} pending</span>` :
+        `<span class="badge badge-green">All clear 🎉</span>`}
+      ${statusBadges(r.name)}
+    </div>`;
+  }).join('') + `
+    <div class="card polaroid" style="text-align:center; cursor:pointer; transform:rotate(2deg); opacity:0.9;" onclick="tapGhost(null)">
+      <div class="photo"><div class="ghost-bob" style="display:inline-block;">${ghostSVG(58)}</div></div>
+      <div class="name" style="color:#c9cff5;">Muskan</div>
+      <div style="font-size:0.75rem; color:#444; margin-bottom:8px;">👻 Sublet Room 5 to Zoe</div>
+      <span class="badge" style="color:#c9cff5;">Ghost · no chores</span>
+      ${statusBadges('Muskan')}
+    </div>`;
+}
+
+// ================================================================
+// STARS GENERATOR
+// ================================================================
+function generateStars() {
+  const container = document.getElementById('starsContainer');
+  for (let i = 0; i < 80; i++) {
+    const star = document.createElement('div');
+    star.className = 'star';
+    const size = Math.random() * 2.5 + 0.5;
+    star.style.cssText = `
+      left:${Math.random()*100}%; top:${Math.random()*100}%;
+      width:${size}px; height:${size}px;
+      --d:${2 + Math.random()*4}s;
+      animation-delay:${Math.random()*4}s;
+    `;
+    container.appendChild(star);
+  }
+}
+
+// ================================================================
+// WALKING CHARACTER EASTER EGG
+// ================================================================
+// Lines the walking crewmate says at a random moment while crossing the screen.
+const WALK_LINES = ['Who left the dishes? 👀', 'Garbage night! Don\'t forget 🗑️', 'Anyone seen my charger? 🔌', 'Sus… 🤨',
+  'Kitchen looks clean today ✨', 'Coffee anyone? ☕', 'Who took my yogurt? 😤', 'Emergency meeting? 🚨',
+  'Bathroom\'s free! 🚿', 'Pizza tonight? 🍕', 'Who\'s cooking today? 🍳', 'Shhh, I\'m on a call 📞'];
+const WALK_LINES_OF = {                       // each person's own habits, mixed in with the house lines
+  Mia: ['Chai time ☕', 'Tea, anyone? 🫖'], Sam: ['Ciao! 🇮🇹', 'Come stai?', 'Mi piace la pizza 🍕'],
+  Omar: ['🛴 Coming through!', '🍟 Fries break'], 'Kai': ['Merhaba! 👋', 'How\'s everyone doing?'],
+  Leo: ['Hookah on the balcony? 😮‍💨'],
+};
+function spawnWalkingChar() {
+  const r = RESIDENTS[Math.floor(Math.random() * RESIDENTS.length)];
+  const el = document.createElement('div');
+  el.className = 'walking-char';
+  el.innerHTML = charSVG(r.color, 48);
+  el.title = r.name;
+  el.style.left = '-80px';
+  document.body.appendChild(el);
+  const lines = [...WALK_LINES, ...(WALK_LINES_OF[r.name] || []), ...(WALK_LINES_OF[r.name] || [])]; // own lines twice as likely
+  const sayAt = delay => setTimeout(() => {
+    if (!el.isConnected) return;
+    el.querySelector('.walk-bubble')?.remove();
+    const b = document.createElement('div');
+    b.className = 'walk-bubble';
+    b.textContent = `${r.name}: ${lines[Math.floor(Math.random() * lines.length)]}`;
+    el.appendChild(b);
+    setTimeout(() => b.remove(), 3200);
+  }, delay);
+  sayAt(800 + Math.random() * 6000);                              // first line at a random moment
+  if (Math.random() < 0.4) sayAt(7500 + Math.random() * 2500);    // sometimes a second one
+  setTimeout(() => el.remove(), 12500);
+}
+
+// ================================================================
+// INIT
+// ================================================================
+// ================================================================
+// EMERGENCY: sabotage alerts (cleared when 2 different people confirm the fix)
+// and house meetings (one vote per housemate, or skip, then reveal)
+// ================================================================
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function residentOptions(placeholder) {
+  return `<option value="">${placeholder}</option>` + RESIDENTS.map(r => `<option>${esc(r.name)}</option>`).join('');
+}
+function elapsed(iso) {
+  const m = Math.max(0, Math.floor((Date.now() - new Date(iso)) / 60000));
+  if (m < 60) return `${m}m`;
+  if (m < 1440) return `${Math.floor(m / 60)}h ${m % 60}m`;
+  return `${Math.floor(m / 1440)}d ${Math.floor(m % 1440 / 60)}h`;
+}
+function splash(title, sub) {
+  const el = document.createElement('div');
+  el.className = 'splash alarm';
+  el.innerHTML = `<div class="role">${esc(title)}</div><div class="sub">${esc(sub)}</div>`;
+  el.onclick = () => el.remove();
+  el.addEventListener('animationend', e => { if (e.target === el) el.remove(); });
+  document.body.appendChild(el);
+}
+
+function renderAlertBanners() {
+  const box = document.getElementById('alertBanners');
+  if (!box) return;
+  box.innerHTML = state.alerts.map(a =>
+    `<div class="alert-banner" role="alert" onclick="openEmergency()">🚨 Sabotage: ${esc(a.text)} — ${elapsed(a.at)} — fixed ${a.fixes.length}/2</div>`
+  ).join('');
+}
+
+function openEmergency() { renderEmergency(); openModal('emergencyModal'); }
+
+function renderEmergency() {
+  const m = state.meeting;
+  let html = '';
+
+  if (state.alerts.length) {
+    html += `<div class="em-section" style="border-top:none; margin-top:0; padding-top:0;"><h4>🚨 Active sabotage</h4>`;
+    html += state.alerts.map(a => `
+      <div class="card" style="margin-bottom:8px; border-color:#c1121f !important;">
+        <div style="font-weight:700; color:#ff6b75;">${esc(a.text)}</div>
+        <div style="font-size:0.75rem; color:#999; margin:2px 0 8px;">Reported by ${esc(a.by)} · ${elapsed(a.at)} ago ·
+          confirmed fixed ${a.fixes.length}/2${a.fixes.length ? ' (' + a.fixes.map(esc).join(', ') + ')' : ''}</div>
+        <div style="display:flex; gap:6px;">
+          <select class="input" id="fixBy-${a.id}" aria-label="Who confirms it is fixed">${residentOptions('Who confirms?')}</select>
+          <button class="btn btn-green" onclick="confirmFix(${a.id})">Fixed ✓</button>
+        </div>
+      </div>`).join('');
+    html += `</div>`;
+  }
+
+  html += `<div class="em-section"${state.alerts.length ? '' : ' style="border-top:none; margin-top:0; padding-top:0;"'}>
+    <h4>⚠️ Report sabotage</h4>
+    <div style="font-size:0.75rem; color:#999; margin-bottom:8px;">Something urgent (clogged sink, bin overflowing, no hot water)? It flashes for everyone until 2 different people confirm it's fixed.</div>
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <input class="input" id="sabText" maxlength="80" placeholder="What's wrong? e.g. Kitchen sink clogged">
+      <select class="input" id="sabBy" aria-label="Who is reporting">${residentOptions('Reported by…')}</select>
+      <button class="btn btn-red" onclick="reportSabotage()">🚨 Sound the alarm</button>
+    </div></div>`;
+
+  html += `<div class="em-section"><h4>📢 House meeting</h4>`;
+  if (!m) {
+    html += `<div style="font-size:0.75rem; color:#999; margin-bottom:8px;">Ask the house a question. Everyone votes once (or skips), then reveal.</div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <input class="input" id="meetQ" maxlength="100" placeholder="Question, e.g. Which day for deep cleaning?">
+        <input class="input" id="meetOpts" maxlength="200" placeholder="Options, comma separated: Saturday, Sunday">
+        <select class="input" id="meetCaller" aria-label="Who is calling the meeting">${residentOptions('Called by…')}</select>
+        <button class="btn btn-teal" onclick="callMeeting()">📢 Call meeting</button>
+      </div>`;
+  } else if (!m.revealed) {
+    const voted = Object.keys(m.votes);
+    html += `<div style="font-weight:700; margin-bottom:2px;">${esc(m.question)}</div>
+      <div style="font-size:0.75rem; color:#999; margin-bottom:10px;">Called by ${esc(m.caller)} · voted ${voted.length}/${RESIDENTS.length}${voted.length ? ': ' + voted.map(esc).join(', ') : ''}</div>
+      <select class="input" id="voterName" aria-label="Who is voting" style="margin-bottom:8px;">${residentOptions('I am…')}</select>
+      ${m.options.map((o, i) => `<button class="vote-opt" onclick="castVote(${i})">${esc(o)} <span>🗳️</span></button>`).join('')}
+      <button class="vote-opt" style="background:#333;" onclick="castVote(-1)">Skip vote <span>⏭️</span></button>
+      <button class="btn btn-ghost" style="margin-top:6px;" onclick="revealMeeting()">Reveal votes</button>`;
+  } else {
+    const counts = m.options.map((o, i) => Object.values(m.votes).filter(v => v === i).length);
+    const skips = Object.values(m.votes).filter(v => v === -1).length;
+    const top = Math.max(0, ...counts);
+    const winners = m.options.filter((o, i) => top > 0 && counts[i] === top);
+    const verdict = winners.length === 1 ? `Decision: ${esc(winners[0])}`
+      : top === 0 ? 'No decision (everyone skipped)' : 'No decision (tie)';
+    html += `<div style="font-weight:700; margin-bottom:8px;">${esc(m.question)}</div>
+      ${m.options.map((o, i) => `<div class="vote-opt" style="cursor:default; ${counts[i] === top && top > 0 ? 'border-color:#2dc653;' : ''}">${esc(o)} <span>${'🗳️'.repeat(counts[i]) || '—'} ${counts[i]}</span></div>`).join('')}
+      <div style="font-size:0.75rem; color:#999; margin:4px 0 10px;">Skipped: ${skips} · Didn't vote: ${RESIDENTS.length - Object.keys(m.votes).length}</div>
+      <div class="pixel" style="font-size:1.6rem; color:#fff; text-shadow:2px 2px 0 #000; margin-bottom:10px;">${verdict}</div>
+      <button class="btn btn-ghost" onclick="endMeeting()">End meeting</button>`;
+  }
+  html += `</div>`;
+  document.getElementById('emergencyBody').innerHTML = html;
+}
+
+function reportSabotage() {
+  const text = document.getElementById('sabText').value.trim();
+  const by = document.getElementById('sabBy').value;
+  if (!text || !by) return showToast('Say what is wrong and who is reporting it.', 'error');
+  state.alerts.push({ id: Date.now(), text, by, at: new Date().toISOString(), fixes: [] });
+  saveState(); renderAlertBanners(); closeModal('emergencyModal');
+  playSfx('emergency');
+  splash('SABOTAGE!', `${text} (reported by ${by}). 2 people must confirm the fix.`);
+}
+
+function confirmFix(id) {
+  const name = document.getElementById('fixBy-' + id).value;
+  const a = state.alerts.find(x => x.id === id);
+  if (!a) return;
+  if (!name) return showToast('Pick who is confirming the fix.', 'error');
+  if (a.fixes.includes(name)) return showToast(`${name} already confirmed. Someone else must check it too.`, 'warn');
+  a.fixes.push(name);
+  if (a.fixes.length >= 2) {
+    state.alerts = state.alerts.filter(x => x.id !== id);
+    showToast(`Sabotage fixed: <strong>${esc(a.text)}</strong> (confirmed by ${a.fixes.map(esc).join(' & ')})`, 'success');
+  }
+  saveState(); renderAlertBanners(); renderEmergency();
+}
+
+function callMeeting() {
+  const question = document.getElementById('meetQ').value.trim();
+  const options = [...new Set(document.getElementById('meetOpts').value.split(',').map(s => s.trim()).filter(Boolean))];
+  const caller = document.getElementById('meetCaller').value;
+  if (!question || options.length < 2 || !caller) return showToast('Add a question, at least 2 options and who is calling it.', 'error');
+  state.meeting = { question, options, caller, votes: {}, revealed: false };
+  saveState(); renderEmergency(); closeModal('emergencyModal');
+  splash('HOUSE MEETING', `${caller} asks: ${question}`);
+}
+
+function castVote(choice) {
+  const m = state.meeting;
+  const voter = document.getElementById('voterName').value;
+  if (!m || m.revealed) return;
+  if (!voter) return showToast('Pick your name first.', 'error');
+  if (voter in m.votes) return showToast(`${voter} has already voted.`, 'warn');
+  m.votes[voter] = choice; // option index, or -1 for skip
+  saveState(); renderEmergency();
+  showToast(`🗳️ ${esc(voter)} voted.`, 'success');
+}
+
+function revealMeeting() {
+  if (!state.meeting) return;
+  state.meeting.revealed = true;
+  saveState(); renderEmergency();
+}
+
+function endMeeting() { state.meeting = null; saveState(); renderEmergency(); }
+
+// ================================================================
+// MUSKAN'S GHOST: sublet her room to Zoe, so no chores; just floats around the map.
+// ================================================================
+function ghostSVG(size = 50) {
+  return `<svg width="${size}" height="${Math.round(size * 1.4)}" viewBox="0 0 50 70" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <ellipse cx="27" cy="7" rx="11" ry="3.6" fill="none" stroke="#000" stroke-width="4.5"/>
+    <ellipse cx="27" cy="7" rx="11" ry="3.6" fill="none" stroke="#f2cf4a" stroke-width="2.4"/>
+    <rect x="5" y="25" width="11" height="21" rx="4" fill="#b9bfe6" stroke="#000" stroke-width="3"/>
+    <path d="M13 28 C13 15 20 11 28 11 C37 11 42 17 42 29 L42 49 C42 56 37 58 34 61 C31 64 31 67 34 69 C27 69 22 65 20 61 C17 57 13 55 13 48 Z"
+          fill="#eef0fb" stroke="#000" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M14.6 31 C14.6 42 15 50 17.5 55 C19 58 21 60 23 62 C20 56 18 48 18 39 C18 32 19 27 21 23 Z" fill="#c9cff0"/>
+    <path d="M25 18 H37 A7.5 7.5 0 0 1 37 33 H25 A7.5 7.5 0 0 1 25 18 Z" fill="#6fb3c0" stroke="#000" stroke-width="3"/>
+    <path d="M25.5 19.6 H36.5 A5.9 5.9 0 0 1 42.3 24.4 Q34 27.5 20 25.2 A5.9 5.9 0 0 1 25.5 19.6 Z" fill="#c4f0f4"/>
+    <rect x="31" y="20.8" width="7" height="2.6" rx="1.3" fill="#fff"/>
+  </svg>`;
+}
+
+const GHOST_LINES = ['gandu', 'bhenchod']; // 1st tap, 2nd tap, then repeats
+let ghostTaps = 0;
+
+function tapGhost(el) {
+  const line = GHOST_LINES[ghostTaps++ % GHOST_LINES.length];
+  playSfx('gali');
+  if (!el) return showToast(`👻 <strong>Muskan:</strong> ${line}`, 'info');
+  el.querySelector('.ghost-bubble')?.remove();
+  const b = document.createElement('span');
+  b.className = 'ghost-bubble';
+  b.textContent = line;
+  el.appendChild(b);
+  setTimeout(() => b.remove(), 1800);
+}
+
+
+// ================================================================
+// SOUND: entry effect on opening, two background tracks on loop, emergency + ghost effects.
+// Browsers only allow sound after the first tap, so everything starts on the first touch.
+// The 🔊 button turns it all off (remembered on this device).
+// ================================================================
+const SFX = { entry: 'sounds/entry.mp3', emergency: 'sounds/emergency.mp3', gali: 'sounds/gali.mp3' };
+// Background playlist: one track at a time, Arabic first, then the other, then round again.
+// The files themselves are made quiet (iPhones ignore the volume setting in web apps).
+const PLAYLIST = ['sounds/arabic.mp3', 'sounds/music.mp3'];
+let track = 0;
+const player = Object.assign(new Audio(PLAYLIST[0]), { volume: 0.4, preload: 'none' });
+player.addEventListener('ended', () => {
+  track = (track + 1) % PLAYLIST.length;
+  player.src = PLAYLIST[track];
+  playMusic();
+});
+const music = [player]; // everything below pauses/plays this list
+let soundOn = (() => { try { return localStorage.getItem('sound') !== 'off'; } catch { return true; } })();
+let audioStarted = false;
+
+// One reusable player per effect: tapping again restarts it instead of stacking copies,
+// and the background music pauses while any effect plays, then carries on.
+const sfxEls = {};
+const sfxPlaying = () => Object.values(sfxEls).some(a => !a.paused && !a.ended);
+
+function playSfx(name) {
+  if (!soundOn) return;
+  let a = sfxEls[name];
+  if (!a) {
+    a = sfxEls[name] = Object.assign(new Audio(SFX[name]), { volume: 0.9 });
+    a.addEventListener('ended', playMusic);
+  }
+  Object.values(sfxEls).forEach(o => { if (o !== a) o.pause(); }); // never two effects at once
+  music.forEach(m => m.pause());
+  a.currentTime = 0;
+  a.play().catch(() => playMusic());
+}
+
+function playMusic() {
+  if (soundOn && audioStarted && !document.hidden && !sfxPlaying()) music.forEach(a => a.play().catch(() => {}));
+}
+
+function startAudioOnce() {
+  if (audioStarted) return;
+  audioStarted = true;
+  playSfx('entry'); // music starts when the entry effect ends
+  setTimeout(playMusic, 1500); // fallback if the entry effect couldn't play
+}
+
+function toggleSound() {
+  soundOn = !soundOn;
+  try { localStorage.setItem('sound', soundOn ? 'on' : 'off'); } catch {}
+  document.getElementById('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+  if (soundOn) { audioStarted = true; playMusic(); }
+  else [...music, ...Object.values(sfxEls)].forEach(a => a.pause());
+}
+
+function setupAudio() {
+  document.getElementById('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+  // Any first tap or key starts the sound (the intro screen asks for a tap).
+  for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, startAudioOnce, { once: true, capture: true });
+  // Stop music when the app is in the background, resume when it's back.
+  document.addEventListener('visibilitychange', () => document.hidden ? music.forEach(a => a.pause()) : playMusic());
+}
+
+// Game-style "CREWMATE" role reveal; shown once per browser session, tap to skip.
+function showRoleReveal() {
+  try { if (sessionStorage.getItem('revealSeen')) return; sessionStorage.setItem('revealSeen', '1'); } catch {}
+  const el = document.createElement('div');
+  el.id = 'roleReveal'; el.className = 'splash';
+  el.innerHTML = `<div class="role">CREWMATE</div>
+    <div class="lineup">${RESIDENTS.map((r, i) =>
+      `<div style="animation-delay:${0.25 + i * 0.08}s">${charSVG(r.color, 46)}</div>`).join('')}</div>
+    <div class="sub">There are ${RESIDENTS.length} crewmates. Finish your chores.</div>
+    <div class="sub" style="font-size:1.1rem; color:#8ef0ff;">Tap to start 🔊</div>`;
+  el.onclick = () => el.remove();
+  el.addEventListener('animationend', e => { if (e.target === el) el.remove(); });
+  document.body.appendChild(el);
+}
+
+function init() {
+  showRoleReveal();
+  setupAudio();
+  generateStars();
+  updateTaskBar();
+  renderAlertBanners();
+  setInterval(renderAlertBanners, 60000); // keep "time since reported" current
+  syncStart();
+
+  // Set today's date in purchase form
+  const pd = document.getElementById('purchaseDate');
+  if (pd) pd.value = isoToday();
+  const b2d = document.getElementById('b2Date');
+  if (b2d) b2d.value = isoToday();
+
+  // Render initial page (map)
+  renderMap();
+
+  // Check upcoming duties and show toast
+  setTimeout(() => {
+    const assignee = getKitchenAssignee(today());
+    const done = state.kitchenDone[isoToday()];
+    if (assignee && !done) showToast(`🧹 Common area today: <strong>${assignee}</strong>`, 'info');
+  }, 1000);
+
+  setTimeout(() => {
+    const tonight = garbageFor(today());
+    if (tonight.length) showToast(`🗑️ Garbage tonight: <strong>${tonight.map(garbageLabel).join(', ')}</strong>`, 'warn');
+  }, 2500);
+
+  // Spawn walking character periodically
+  setTimeout(spawnWalkingChar, 5000);
+  setInterval(spawnWalkingChar, 30000);
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

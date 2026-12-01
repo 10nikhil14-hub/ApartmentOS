@@ -1,0 +1,24 @@
+{
+  // House chore app: serves public/ behind a house passcode, stores shared data in one Durable Object,
+  // and sends push notifications (alarms, meetings, daily chore reminders).
+  "name": "apartment-os",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "HOUSE", "class_name": "House" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["House"] }],
+  // Times are UTC: 07:00 = 8:00 in Italy in winter (9:00 in summer); 19:00 = 20:00 (21:00 in summer).
+  "triggers": { "crons": ["0 7 * * *", "0 19 * * *"] },
+  "vars": {
+    "EVENING_CRON": "0 19 * * *",
+    // Public half of the notification signing key (the private half is the VAPID_PRIVATE_JWK secret).
+    "VAPID_PUBLIC_KEY": "PUT-YOUR-VAPID-PUBLIC-KEY-HERE",
+    "VAPID_SUBJECT": "https://example.com"
+  }
+}

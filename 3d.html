@@ -1,0 +1,1495 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Our Flat</title>
+<link rel="icon" href="/icons/icon-192.png">
+<style>
+  :root { --bg: #11141f; --panel: rgba(22, 26, 42, 0.9); --text: #eef0f7; --muted: #b3b9cc; --accent: #7cc4ff; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  #panel { position: fixed; left: 12px; top: 12px; width: min(330px, calc(100vw - 24px)); max-height: calc(100vh - 24px);
+    overflow: auto; background: var(--panel); border-radius: 12px; padding: 12px 14px; font-size: 13px; line-height: 1.45;
+    box-shadow: 0 6px 24px rgba(0,0,0,.35); }
+  #panel h1 { font-size: 16px; margin: 0 0 4px; }
+  #panel p { margin: 0 0 8px; color: var(--muted); }
+  #panel table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  #panel th, #panel td { text-align: right; padding: 3px 4px; border-bottom: 1px solid rgba(255,255,255,.08); }
+  #panel th:first-child, #panel td:first-child { text-align: left; }
+  #panel tfoot td { font-weight: 700; border-bottom: none; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+  button { min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid #3b4566; background: #232a44;
+    color: var(--text); font: inherit; cursor: pointer; }
+  button:hover { background: #2d3656; }
+  button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  details summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; color: var(--accent); }
+  .label { background: rgba(255,255,255,.93); color: #14161f; padding: 3px 8px; border-radius: 6px; font-size: 12px;
+    line-height: 1.3; text-align: center; white-space: nowrap; box-shadow: 0 1px 5px rgba(0,0,0,.35); pointer-events: none; }
+  .label b { display: block; font-size: 12.5px; }
+  .label.outside { background: rgba(255,255,255,.7); }
+  .label.crew { background: #111520; color: #fff; font-weight: 700; padding: 1px 6px; font-size: 11px; }
+  .fp-walk { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 20; font-size: 16px; font-weight: 700;
+    background: #2dc653; color: #06210f; border: 3px solid #000; box-shadow: 0 4px 0 #000; padding: 0 22px; }
+  .fp-hud .fp-exit { position: fixed; top: 12px; left: 12px; z-index: 20; background: #e63946; color: #fff; border: 3px solid #000; font-weight: 700; }
+  .fp-hud .fp-view { position: fixed; top: 12px; right: 12px; z-index: 20; background: #111520; color: #fff; border: 3px solid #000; font-weight: 700; }
+  .fp-hud .fp-hint { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 20; background: rgba(17,21,32,.8);
+    padding: 6px 12px; border-radius: 8px; font-size: 13px; white-space: nowrap; }
+  .fp-hud .fp-msg { position: fixed; top: 58px; left: 50%; transform: translateX(-50%); z-index: 20; background: #fffbe8; color: #111;
+    border: 2px solid #111; border-radius: 10px; padding: 4px 12px; font-weight: 700; opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .fp-stick { position: fixed; z-index: 19; pointer-events: none; width: 110px; height: 110px; margin: -55px 0 0 -55px;
+    border: 3px solid rgba(255,255,255,.55); border-radius: 50%; background: rgba(17,21,32,.25); }
+  .fp-stick i { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%;
+    background: rgba(142,240,255,.85); border: 2px solid #111; }
+  @media (max-width: 640px) { .fp-hud .fp-hint { top: auto; bottom: 18px; white-space: normal; text-align: center; width: max-content; max-width: 90vw; } }
+  .fp-hud .fp-chat-btn { position: fixed; right: 12px; bottom: 70px; z-index: 20; width: 52px; height: 52px; border-radius: 50%; padding: 0;
+    font-size: 24px; background: #fffbe8; border: 3px solid #000; box-shadow: 0 3px 0 #000; }
+  .fp-hud .fp-chat { position: fixed; left: 12px; right: 12px; bottom: 70px; z-index: 21; display: flex; gap: 8px; }
+  .fp-hud .fp-chat[hidden] { display: none; }
+  .fp-hud .fp-chat input { flex: 1; min-width: 0; font-size: 16px; padding: 0 12px; height: 48px; border: 3px solid #000; border-radius: 12px; }
+  .fp-hud .fp-chat button { height: 48px; padding: 0 16px; font-weight: 700; background: #2dc653; color: #06210f; border: 3px solid #000; border-radius: 12px; }
+  .label.bubble.chat { white-space: normal; max-width: 180px; font-size: 13px; }
+  .label.bubble { background: #fffbe8; color: #111; border: 2px solid #111; border-radius: 10px; font-weight: 700; font-size: 12px; }
+  @media (max-width: 640px) {
+    #panel { font-size: 12px; padding: 10px; }
+    .label { font-size: 11px; padding: 2px 6px; }
+  }
+</style>
+</head>
+<body>
+<div id="panel">
+  <h1>🏢 Our flat · 4° piano</h1>
+  <p style="margin:0 0 6px;color:#8ef0ff">Space-crew style · today's duty crew live</p>
+  <details id="info" open><summary>Info &amp; today's jobs</summary>
+  <div class="body">
+    <p>Drag to rotate · scroll or pinch to zoom · right-drag or two fingers to pan. Walls are 9 ft (2.74 m) high, roof cut away.</p>
+    <div class="row">
+      <button id="reset" type="button">Reset view</button>
+    </div>
+    <label for="day" style="display:block;margin:6px 0 4px">Jobs shown for</label>
+    <select id="day" style="min-height:44px;width:100%;border-radius:8px;background:#232a44;color:#eef0f7;border:1px solid #3b4566;font:inherit;padding:0 8px"></select>
+    <ul id="jobs" style="margin:8px 0;padding-left:18px"></ul>
+    <a id="back" href="/" hidden style="color:#8ef0ff">← Back to the app</a>
+  </div>
+  </details>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+// ---------------------------------------------------------------------------
+// Units are meters. x runs left -> right, z runs top -> bottom of the paper plan.
+// Room rectangles use the printed dimensions; walls: 30 cm outside, 12 cm inside.
+// ---------------------------------------------------------------------------
+const H = 9 * 0.3048;          // wall height: 9 ft
+const DOOR_TOP = 2.10;         // lintel over doors
+const BALCONY_TOP = 2.20;      // lintel over balcony doors
+const SILL = 0.90, WIN_TOP = 2.20;
+const FT2 = 10.7639;           // ft² per m²
+
+// Floors. poly = [x, z] corners. printed = area written on the plan (m²).
+const ROOMS = [
+  { name: 'Sala', sub: 'living / dining + kitchen', printed: 20.05, color: 0xf1d7a2,
+    poly: [[5.74,0.30],[10.40,0.30],[10.40,4.93],[7.04,4.93],[7.04,3.68],[5.74,3.68]] },
+  { name: 'Camera 1', printed: 15.60, who: 'Ava', color: 0xc9dcf2, poly: rect(10.52,0.30, 14.86,3.90) },
+  { name: 'W.C.', tiles: true, sub: 'bathroom', printed: 3.80, color: 0xbfe8e2, poly: rect(11.89,4.02, 14.86,5.30) },
+  { name: 'W.C. + LAV', tiles: true, sub: 'bathroom + laundry', printed: 5.80, color: 0xbfe8e2, poly: rect(11.69,5.42, 14.86,7.25) },
+  { name: 'Ingresso', sub: 'entrance hall', printed: 11.20, color: 0xe4e0d6,
+    poly: [[3.37,5.05],[8.97,5.05],[8.97,7.05],[4.37,7.05],[4.37,7.97],[3.37,7.97]] },
+  { name: 'Disimpegno', sub: 'hallway', printed: 4.80, color: 0xe4e0d6,
+    poly: [[8.97,5.05],[10.52,5.05],[10.52,4.02],[11.77,4.02],[11.77,5.30],[11.57,5.30],[11.57,7.25],[10.26,7.25],[10.26,7.05],[8.97,7.05]] },
+  { name: 'Camera 5', printed: 13.60, who: 'Zoe', color: 0xf3c6c6, poly: rect(0.30,6.84, 3.25,11.45) },
+  { name: 'Camera 4', who: 'Kai', sub: 'printed “2”', printed: 14.05, color: 0xd8c8ef,
+    poly: [[4.49,7.17],[6.87,7.17],[6.87,11.45],[3.37,11.45],[3.37,8.09],[4.49,8.09]] },
+  { name: 'Camera 3', printed: 13.45, who: 'Sam & Omar', color: 0xc9ecc9, poly: rect(6.99,7.17, 10.14,11.45) },
+  { name: 'Camera 2', who: 'Leo & Mia', sub: 'printed “4”, area hidden by ink', printed: 18.75, color: 0xf6dfb6, poly: rect(10.26,7.37, 14.86,11.45) },
+];
+const BALCONIES = [
+  { name: 'Balcony', sub: '9.30 × 1.50 m', color: 0xb9b2a6, poly: rect(5.86,-1.50, 15.16,0) },
+  { name: 'Balcony', sub: '14.50 × 1.31 m', color: 0xb9b2a6, poly: rect(0.33,11.75, 14.83,13.06) },
+];
+
+// Walls: axis-aligned boxes. open = [from, to, kind] along the wall's long side.
+const WALLS = [
+  { x1:0,     z1:11.45, x2:15.16, z2:11.75, open:[[0.9,2.4,'balcony'],[4.5,6.0,'balcony'],[7.6,9.3,'balcony'],[11.4,13.6,'balcony']] }, // bottom, onto balcony
+  { x1:0,     z1:6.54,  x2:0.30,  z2:11.75 },                                          // Camera 5 left
+  { x1:0,     z1:6.54,  x2:3.37,  z2:6.84 },                                           // Camera 5 top
+  { x1:3.25,  z1:6.84,  x2:3.37,  z2:11.45, open:[[7.25,7.95,'door']] },               // Camera 5 | Camera 4, door from entrance nook
+  { x1:3.07,  z1:4.75,  x2:3.37,  z2:6.54 },                                           // entrance hall, left
+  { x1:3.07,  z1:4.75,  x2:5.74,  z2:5.05,  open:[[3.65,4.60,'door']], front: true },               // front door from the stair landing
+  { x1:5.44,  z1:0,     x2:5.74,  z2:4.75 },                                           // Sala left (stair side)
+  { x1:5.44,  z1:0,     x2:15.16, z2:0.30,  open:[[6.3,7.5,'balcony'],[8.5,9.8,'balcony'],[11.6,13.6,'balcony']] }, // top, onto balcony
+  { x1:14.86, z1:0,     x2:15.16, z2:11.75, open:[[4.25,4.95,'window'],[5.95,6.75,'window'],[8.6,10.0,'window']] }, // right
+  { x1:7.04,  z1:4.93,  x2:10.40, z2:5.05,  open:[[7.7,9.0,'door']] },                 // Sala | Ingresso, double door
+  { x1:10.40, z1:0.30,  x2:10.52, z2:5.05 },                                           // Sala | Camera 1 and Disimpegno
+  { x1:10.52, z1:3.90,  x2:14.86, z2:4.02,  open:[[10.65,11.45,'door']] },             // Camera 1 bottom
+  { x1:11.77, z1:4.02,  x2:11.89, z2:5.30,  open:[[4.25,5.00,'door']] },               // W.C. left
+  { x1:11.57, z1:5.30,  x2:14.86, z2:5.42 },                                           // W.C. | W.C.
+  { x1:11.57, z1:5.42,  x2:11.69, z2:7.25,  open:[[5.65,6.45,'door']] },               // W.C. + LAV left
+  { x1:10.26, z1:7.25,  x2:14.86, z2:7.37,  open:[[10.42,11.27,'door']] },             // Camera 2 top
+  { x1:10.14, z1:7.05,  x2:10.26, z2:11.45 },                                          // Camera 3 | Camera 2
+  { x1:4.37,  z1:7.05,  x2:10.26, z2:7.17,  open:[[5.2,6.05,'door'],[7.5,8.35,'door']] }, // Ingresso | Camera 4, Camera 3
+  { x1:6.87,  z1:7.17,  x2:6.99,  z2:11.45 },                                          // Camera 4 | Camera 3
+  { x1:4.37,  z1:7.17,  x2:4.49,  z2:8.09 },                                           // entrance nook | Camera 4
+  { x1:3.37,  z1:7.97,  x2:4.49,  z2:8.09 },                                           // entrance nook | Camera 4
+];
+
+function rect(x1, z1, x2, z2) { return [[x1,z1],[x2,z1],[x2,z2],[x1,z2]]; }
+function area(poly) {           // shoelace formula
+  let a = 0;
+  for (let i = 0; i < poly.length; i++) { const [x1,z1] = poly[i], [x2,z2] = poly[(i+1) % poly.length]; a += x1*z2 - x2*z1; }
+  return Math.abs(a) / 2;
+}
+function centroid(poly) {       // average of corners is enough for label placement
+  return poly.reduce(([sx,sz],[x,z]) => [sx + x/poly.length, sz + z/poly.length], [0,0]);
+}
+
+// ---------------------------------------------------------------------------
+// Scene
+// ---------------------------------------------------------------------------
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const labelRenderer = new CSS2DRenderer();
+labelRenderer.setSize(innerWidth, innerHeight);
+Object.assign(labelRenderer.domElement.style, { position: 'fixed', top: '0', left: '0', pointerEvents: 'none' });
+document.body.appendChild(labelRenderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x070a17);
+const CENTER = new THREE.Vector3(7.6, 0, 6.0);
+
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 200);
+const HOME = innerWidth < 640                                   // phones: start further back so the whole flat fits
+  ? new THREE.Vector3(CENTER.x - 6, 36, CENTER.z + 26)
+  : new THREE.Vector3(CENTER.x - 4, 19, CENTER.z + 15);
+camera.position.copy(HOME);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+const EMBED = new URLSearchParams(location.search).has('embed');
+controls.target.copy(CENTER);
+controls.enableDamping = true;
+controls.minDistance = 4;
+controls.maxDistance = 80;                     // far enough to see the whole building
+controls.maxPolarAngle = Math.PI / 2 - 0.05; // stay above the floor
+if (EMBED) {                                   // on the app's home page: a slowly turning preview; tapping opens the full view
+  controls.enabled = false; controls.autoRotate = true; controls.autoRotateSpeed = 0.5;
+  camera.position.set(CENTER.x - 4, 21, CENTER.z + 16);   // a bit closer than the full view: the ship fills the box
+  document.getElementById('panel').style.display = 'none';
+  const open = document.createElement('a');
+  open.href = '/3d.html'; open.target = '_top'; open.setAttribute('aria-label', 'Open the ship full screen');
+  Object.assign(open.style, { position: 'fixed', inset: '0', zIndex: '5' });
+  document.body.appendChild(open);
+}
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x445066, 1.1));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+sun.position.set(CENTER.x - 8, 20, CENTER.z - 6);
+sun.target.position.copy(CENTER);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 60 });
+scene.add(sun, sun.target);
+
+// Ground
+
+const wallMat = new THREE.MeshStandardMaterial({ color: 0xc3ccd6, roughness: 0.5, metalness: 0.35 }); // ship bulkheads
+// Colours taken from the video
+const OAK_FLOOR = 0xcdb592, TILE_FLOOR = 0xe8dcc3, WOOD = 0x56627a, BLACK = 0x2c2e34, WHITE = 0xf3f3f0, STEEL = 0xb9bfc7;
+const matCache = new Map();
+function mat(color, extra = {}) {               // shared materials, one per colour
+  const key = color + JSON.stringify(extra);
+  if (!matCache.has(key)) matCache.set(key, new THREE.MeshStandardMaterial({ color, roughness: 0.8, ...extra }));
+  return matCache.get(key);
+}
+const glassMat = new THREE.MeshStandardMaterial({ color: 0x9fd3ff, transparent: true, opacity: 0.55, roughness: 0.1, emissive: 0x2a7fff, emissiveIntensity: 0.8 }); // glowing portholes
+
+const COLLIDERS = [];                          // [x1, x2, z1, z2] of solid pieces you can't walk through
+function box(x1, x2, y1, y2, z1, z2, mat = wallMat) {
+  if (y1 <= 0.05 && y1 >= -0.4 && y2 >= 0.8) COLLIDERS.push([x1, x2, z1, z2]);
+  const m = new THREE.Mesh(new THREE.BoxGeometry(x2 - x1, y2 - y1, z2 - z1), mat);
+  m.position.set((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2);
+  m.castShadow = m.receiveShadow = true;
+  scene.add(m);
+  return m;
+}
+
+// Floor slab for a room polygon (Shape is drawn in x / -z, then laid flat).
+function plates(base, line, size = 256) {     // a 1 m deck plate with seams and rivets, drawn in code
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const x = c.getContext('2d');
+  x.fillStyle = base; x.fillRect(0, 0, size, size);
+  x.strokeStyle = line; x.lineWidth = 5; x.strokeRect(2, 2, size - 4, size - 4);
+  x.globalAlpha = 0.35; x.lineWidth = 2;
+  for (let i = 32; i < size; i += 32) { x.beginPath(); x.moveTo(i, 10); x.lineTo(i - 20, 30); x.stroke(); }
+  x.globalAlpha = 1; x.fillStyle = line;
+  for (const [a, b] of [[16, 16], [size - 16, 16], [16, size - 16], [size - 16, size - 16]]) { x.beginPath(); x.arc(a, b, 5, 0, 7); x.fill(); }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const deckMat = new THREE.MeshStandardMaterial({ map: plates('#7f8a99', '#4b5563'), metalness: 0.45, roughness: 0.55 });
+const bayMat = new THREE.MeshStandardMaterial({ map: plates('#5fb3b0', '#2f6f6d'), metalness: 0.2, roughness: 0.4 });
+const obsMat = new THREE.MeshStandardMaterial({ color: 0x24324a, metalness: 0.6, roughness: 0.3, emissive: 0x0a1a3a });
+function floor(poly, color, y = 0) {
+  const shape = new THREE.Shape(poly.map(([x, z]) => new THREE.Vector2(x, -z)));
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.35, bevelEnabled: false }); // thick slab: the flat floats in space
+  geo.rotateX(-Math.PI / 2);
+  const m = new THREE.Mesh(geo, color === OAK_FLOOR ? deckMat : color === TILE_FLOOR ? bayMat : obsMat);
+  m.position.y = y - 0.35;
+  m.receiveShadow = true;
+  scene.add(m);
+}
+
+
+// Walls with gaps: solid pieces between openings; lintels (and sills for windows) over each opening.
+function wall(w) {
+  const alongX = (w.x2 - w.x1) >= (w.z2 - w.z1);
+  const [a0, a1] = alongX ? [w.x1, w.x2] : [w.z1, w.z2];
+  const piece = (a, b, y1, y2, mat) => alongX ? box(a, b, y1, y2, w.z1, w.z2, mat) : box(w.x1, w.x2, y1, y2, a, b, mat);
+  let cursor = a0;
+  for (const [from, to, kind] of [...(w.open || [])].sort((p, q) => p[0] - q[0])) {
+    if (from > cursor) piece(cursor, from, 0, H);
+    const top = kind === 'door' ? DOOR_TOP : kind === 'balcony' ? BALCONY_TOP : WIN_TOP;
+    piece(from, to, top, H);                         // lintel
+    if (kind === 'door') {                           // wooden frame: two jambs + head, slightly proud of the wall
+      const fm = mat(w.front ? 0xc1121f : 0xe7b416, { emissive: w.front ? 0x400006 : 0x3a2c00 }), lo = (alongX ? w.z1 : w.x1) - 0.03, hi = (alongX ? w.z2 : w.x2) + 0.03;
+      const frame = (a, b, y1, y2) => alongX ? box(a, b, y1, y2, lo, hi, fm) : box(lo, hi, y1, y2, a, b, fm);
+      frame(from, from + 0.07, 0, top); frame(to - 0.07, to, 0, top); frame(from, to, top - 0.07, top);
+    }
+    if (kind === 'window') {
+      piece(from, to, 0, SILL);                      // sill
+      const mid = alongX ? (w.z1 + w.z2) / 2 : (w.x1 + w.x2) / 2;
+      alongX ? box(from, to, SILL, WIN_TOP, mid - 0.01, mid + 0.01, glassMat)
+             : box(mid - 0.01, mid + 0.01, SILL, WIN_TOP, from, to, glassMat);
+    }
+    cursor = to;
+  }
+  if (cursor < a1) piece(cursor, a1, 0, H);
+}
+
+const SHIP_NAME = { 'Sala': 'Mess Hall', 'Camera 1': 'Quarters 1', 'Camera 2': 'Quarters 2', 'Camera 3': 'Quarters 3',
+  'Camera 4': 'Quarters 4', 'Camera 5': 'Quarters 5', 'W.C.': 'Hygiene Bay 1', 'W.C. + LAV': 'Hygiene Bay 2', 'Ingresso': 'Main Corridor', 'Disimpegno': 'Junction' };
+// Build
+const rows = [];
+for (const r of ROOMS) {
+  floor(r.poly, r.tiles ? TILE_FLOOR : OAK_FLOOR); // oak laminate like the video; beige tiles in the bathrooms
+  const a = area(r.poly);
+  const [cx, cz] = centroid(r.poly);
+  rows.push([r.name, r.printed, a]);
+}
+for (const b of BALCONIES) {
+  floor(b.poly, b.color);
+  const a = area(b.poly), [cx, cz] = centroid(b.poly);
+  // railing: posts are skipped, just a low solid parapet on the outer sides
+  const [[x1, z1], , [x2, z2]] = b.poly;
+  const top = z1 < 0;
+  box(x1, x2, 0, 1.0, top ? z1 : z2 - 0.06, top ? z1 + 0.06 : z2);
+  box(x1, x1 + 0.06, 0, 1.0, z1, z2);
+  box(x2 - 0.06, x2, 0, 1.0, z1, z2);
+}
+WALLS.forEach(wall);
+
+// ---- Spaceship shell around the flat ----
+const trimMat = new THREE.MeshStandardMaterial({ color: 0x5fb8c8, emissive: 0x19c6ff, emissiveIntensity: 0.55 });
+for (const w of WALLS) box(w.x1, w.x2, H, H + 0.05, w.z1, w.z2, trimMat);           // glowing trim on every bulkhead
+// ---- The building (the Palestra Imperium block): we are the right half of the top floor, 4° piano ----
+const FLOOR_H = 3.0, FLOORS_BELOW = 4, GROUND_Y = -FLOORS_BELOW * FLOOR_H - 0.35;
+const facadeMat = new THREE.MeshStandardMaterial({ color: 0xd8c29a, roughness: 0.85 });   // beige plaster, like the real one
+const NX = -13.5;                                           // the neighbours' half of the building runs from NX to x = 0
+const slabMat = new THREE.MeshStandardMaterial({ color: 0xece2cc, roughness: 0.8 });
+const railMat = new THREE.MeshStandardMaterial({ color: 0xcdb68c, roughness: 0.85 });     // solid balcony parapets
+const litWin = new THREE.MeshStandardMaterial({ color: 0xffe3a1, emissive: 0xffc861, emissiveIntensity: 0.9 });
+const darkWin = new THREE.MeshStandardMaterial({ color: 0x1c2638, emissive: 0x0a1222 });
+const OUTLINE = [[5.44, 0], [15.16, 0], [15.16, 11.75], [0, 11.75], [0, 6.54], [3.07, 6.54], [3.07, 4.75], [5.44, 4.75]];
+const outlineShape = new THREE.Shape(OUTLINE.map(([x, z]) => new THREE.Vector2(x, -z)));
+const floorTag = (text, y) => {
+  const d = document.createElement('div'); d.className = 'label crew'; d.textContent = text;
+  const o = new CSS2DObject(d); o.position.set(15.9, y, 12.2); scene.add(o);
+};
+for (let f = 0; f < FLOORS_BELOW; f++) {
+  const level = -(f + 1) * FLOOR_H;                          // floor level of the flat below us
+  const geo = new THREE.ExtrudeGeometry(outlineShape, { depth: FLOOR_H - 0.35, bevelEnabled: false });
+  geo.rotateX(-Math.PI / 2);
+  const block = new THREE.Mesh(geo, facadeMat); block.position.y = level; block.castShadow = block.receiveShadow = true; scene.add(block);
+  box(NX, 0, level, level + FLOOR_H - 0.35, 0, 11.75, facadeMat);                  // the other half of the building
+  const lit = () => Math.random() < 0.55 ? litWin : darkWin;
+  if (f === FLOORS_BELOW - 1) { floorTag('Piano terra · Palestra', level + 1.6); continue; }   // ground floor is the gym, drawn below
+  for (let x = NX + 0.6; x + 1.1 < 0; x += 1.8) box(x, x + 1.1, level + 0.9, level + 2.3, 11.75, 11.79, lit());
+  box(NX + 0.3, 0.33, level - 0.15, level, 11.75, 13.06, slabMat); box(NX + 0.3, 0.33, level, level + 1.0, 12.99, 13.06, railMat);
+  for (let x = 0.6; x + 1.1 < 15.16; x += 1.8) box(x, x + 1.1, level + 0.9, level + 2.3, 11.75, 11.79, lit());   // front windows
+  for (let x = 6.0; x + 1.1 < 15.16; x += 1.8) box(x, x + 1.1, level + 0.9, level + 2.3, -0.04, 0, lit());       // back windows
+  for (let z = 0.6; z + 1.1 < 11.75; z += 1.8) box(15.16, 15.2, level + 0.9, level + 2.3, z, z + 1.1, lit());    // side windows
+  for (let z = 7.0; z + 1.1 < 11.75; z += 1.8) box(-0.04, 0, level + 0.9, level + 2.3, z, z + 1.1, lit());
+  if (f < FLOORS_BELOW - 1) {                                // the balconies repeat on every floor (not on the ground floor)
+    box(0.33, 14.83, level - 0.15, level, 11.75, 13.06, slabMat); box(0.33, 14.83, level, level + 1.0, 12.99, 13.06, railMat);
+    box(5.86, 15.16, level - 0.15, level, -1.5, 0, slabMat); box(5.86, 15.16, level, level + 1.0, -1.5, -1.44, railMat);
+  }
+  floorTag(f === FLOORS_BELOW - 1 ? 'Piano terra' : `${FLOORS_BELOW - 1 - f}° piano`, level + 1.6);
+}
+floorTag('4° piano · us 🏠', 1.6);
+box(NX, 0, 0, H, 0, 11.75, facadeMat);                                        // the neighbours' flat next to ours
+for (let x = NX + 0.6; x + 1.1 < 0; x += 1.8) box(x, x + 1.1, 0.9, 2.3, 11.75, 11.79, Math.random() < 0.5 ? litWin : darkWin);
+box(NX + 0.3, 0, -0.15, 0, 11.75, 13.06, slabMat); box(NX + 0.3, 0, 0, 1.0, 12.99, 13.06, railMat);
+const roofMat = new THREE.MeshStandardMaterial({ color: 0x8f8a82, roughness: 0.95 });
+box(NX - 0.1, 0, H, H + 0.18, -0.1, 11.85, roofMat);                          // flat roof (ours stays open so you can look in)
+box(-3.8, -0.4, H + 0.18, H + 2.4, 1.2, 5.2, facadeMat);                      // stair housing on the roof
+box(-3.8, -0.4, H + 2.4, H + 2.55, 1.1, 5.3, roofMat);
+// Ground floor: Palestra Imperium, a glass gym front with a sign
+const gymGlass = new THREE.MeshStandardMaterial({ color: 0x9fd3e6, emissive: 0x5aa9c7, emissiveIntensity: 0.6, roughness: 0.2 });
+box(NX + 0.5, 3.6, GROUND_Y + 0.3, GROUND_Y + 2.6, 11.75, 11.8, gymGlass);
+box(6.4, 14.7, GROUND_Y + 0.3, GROUND_Y + 2.6, 11.75, 11.8, gymGlass);
+{
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 128;
+  const x = c.getContext('2d'); x.fillStyle = '#111520'; x.fillRect(0, 0, 1024, 128);
+  x.fillStyle = '#2dc653'; x.font = 'bold 76px system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText('PALESTRA IMPERIUM', 512, 68);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(6, 0.75), new THREE.MeshBasicMaterial({ map: t }));
+  sign.position.set(-5, GROUND_Y + 2.85, 13.1); scene.add(sign);   // hangs under the first balcony, like the real one
+}
+box(3.07, 5.44, GROUND_Y, -2.35, 0, 4.75, facadeMat);                                  // stair core under the stairwell
+box(4.0, 5.8, GROUND_Y, GROUND_Y + 2.5, 11.75, 11.85, new THREE.MeshStandardMaterial({ color: 0x24324a, emissive: 0x1a2f55 })); // street door
+// Street: pavement, road with lane marks, lamps and trees
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: 0x23272e }));
+ground.rotation.x = -Math.PI / 2; ground.position.set(CENTER.x, GROUND_Y, CENTER.z); ground.receiveShadow = true; scene.add(ground);
+box(-30, 46, GROUND_Y, GROUND_Y + 0.12, 13.1, 16.2, new THREE.MeshStandardMaterial({ color: 0x8d939c }));
+for (let x = -28; x < 46; x += 4) box(x, x + 2, GROUND_Y, GROUND_Y + 0.02, 20.0, 20.15, new THREE.MeshBasicMaterial({ color: 0xf0f0f0 }));
+for (const x of [-4, 9.8, 16, 26]) {
+  cyl(scene, x, GROUND_Y, 15.6, 0.06, 4.2, 0x3a3f4a);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), new THREE.MeshBasicMaterial({ color: 0xffe2a0 }));
+  bulb.position.set(x, GROUND_Y + 4.3, 15.6); scene.add(bulb);
+  const glow = new THREE.PointLight(0xffd28a, 3, 9); glow.position.copy(bulb.position); scene.add(glow);
+}
+for (const x of [1, 11, 21, -9]) {
+  cyl(scene, x, GROUND_Y, 14.6, 0.12, 1.4, 0x5a3b22);
+  const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(1.1, 0), mat(0x2f7d3b, { flatShading: true }));
+  crown.position.set(x, GROUND_Y + 2.2, 14.6); scene.add(crown);
+}
+// Neighbouring buildings with lit windows (drawn on a canvas)
+function windowWall(seed, base = '#4a5160') {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 256;
+  const x = c.getContext('2d'); x.fillStyle = base; x.fillRect(0, 0, 128, 256);
+  for (let r = 0; r < 16; r++) for (let k = 0; k < 6; k++) {
+    x.fillStyle = Math.sin(seed * 97 + r * 13.1 + k * 7.7) > 0.1 ? '#ffd98a' : '#1c2433';
+    x.fillRect(8 + k * 20, 6 + r * 16, 12, 9);
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+// [x, z, width, depth, height, wall colour, roof colour]: red-roof block across the gap on the right,
+// long grey-roof block on the left, more blocks behind
+for (const [i, [x, z, w, d, h, base, roof]] of [
+  [26.5, 5.5, 12, 14, 18, '#c9a27e', 0x9c3b30], [-24, 5.5, 13, 14, 15, '#d6c6a4', 0x4d5058],
+  [4, -17, 22, 10, 18, '#d8c29a', 0x8f8a82], [-22, -15, 12, 10, 15, '#cfa57a', 0x9c3b30], [27, -14, 12, 10, 12, '#d9a865', 0x8f5a3a],
+].entries()) {
+  const tex = windowWall(i + 1, base);
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.3 }));
+  m.position.set(x, GROUND_Y + h / 2, z); scene.add(m);
+  box(x - w / 2 - 0.2, x + w / 2 + 0.2, GROUND_Y + h, GROUND_Y + h + 0.3, z - d / 2 - 0.2, z + d / 2 + 0.2, new THREE.MeshStandardMaterial({ color: roof, roughness: 0.9 }));
+}
+// Cars parked along our side of the street
+[0xd8dde3, 0x2b2f36, 0x8a1c1c, 0x3c5a8a, 0xbfc3c8, 0x1f3a2c, 0x6b6f76].forEach((color, i) => {
+  const x = -18 + i * 6.2 + (i % 2) * 0.8, carMat = new THREE.MeshStandardMaterial({ color, roughness: 0.4, metalness: 0.3 });
+  box(x, x + 4.2, GROUND_Y + 0.25, GROUND_Y + 1.0, 16.6, 18.3, carMat);
+  box(x + 1.0, x + 3.2, GROUND_Y + 1.0, GROUND_Y + 1.55, 16.75, 18.15, carMat);
+});
+
+// Service shaft "V.A." (unlabelled on the plan): a closed dark column with an X on top
+box(5.74, 7.04, 0, H, 3.68, 4.93, new THREE.MeshStandardMaterial({ color: 0x5b6070 }));
+const xMat = new THREE.LineBasicMaterial({ color: 0xffffff });
+for (const [p, q] of [[[5.74,3.68],[7.04,4.93]], [[7.04,3.68],[5.74,4.93]]]) {
+  const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(p[0], H + 0.01, p[1]), new THREE.Vector3(q[0], H + 0.01, q[1])]);
+  scene.add(new THREE.Line(g, xMat));
+}
+
+// ---------------------------------------------------------------------------
+// Furnishing, from the video walkthrough, drawn in a cartoon "space crew" style:
+// flat colours with dark outlines, crewmates in their rooms, a floating ghost.
+// Every item is built around its own footprint centre; `place` sets position and turn.
+// ---------------------------------------------------------------------------
+const outlineMat = new THREE.LineBasicMaterial({ color: 0x15161c });
+function part(g, x, y0, z, w, h, d, color, { outline = true, extra } = {}) {   // a box whose bottom sits at y0
+  const geo = new THREE.BoxGeometry(w, h, d);
+  const m = new THREE.Mesh(geo, mat(color, extra));
+  m.position.set(x, y0 + h / 2, z);
+  m.castShadow = m.receiveShadow = true;
+  g.add(m);
+  if (outline) { const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo), outlineMat); e.position.copy(m.position); g.add(e); }
+  return m;
+}
+function cyl(g, x, y0, z, r, h, color, opts = {}) {
+  const geo = new THREE.CylinderGeometry(r, opts.r2 ?? r, h, 20);
+  const m = new THREE.Mesh(geo, mat(color, opts.extra));
+  m.position.set(x, y0 + h / 2, z); m.castShadow = true; g.add(m);
+  return m;
+}
+function place(x, z, deg, build) {
+  const g = new THREE.Group();
+  build(g);
+  g.position.set(x, 0, z);
+  g.rotation.y = -deg * Math.PI / 180;
+  scene.add(g);
+  return g;
+}
+const GLASS = { transparent: true, opacity: 0.3, roughness: 0.1 };
+
+// Items. Local "front" is +z; headboards and backs sit at -z.
+const bed = (w, l, blanket) => g => {
+  part(g, 0, 0, 0, w, 0.3, l, WOOD);                                   // frame
+  part(g, 0, 0.3, 0, w - 0.06, 0.18, l - 0.06, WHITE);                 // mattress
+  part(g, 0, 0.48, -l / 2 + 0.27, w - 0.25, 0.12, 0.32, WHITE);        // pillow
+  part(g, 0, 0.48, 0.27, w - 0.02, 0.06, l - 0.55, blanket);           // blanket
+  part(g, 0, 0, -l / 2 - 0.03, w, 0.95, 0.06, WOOD);                   // headboard
+};
+const wardrobe = (w, d, h = 2.0, color = WHITE) => g => {
+  part(g, 0, 0, 0, w, h, d, color);
+  part(g, 0, 0.05, d / 2 + 0.005, 0.015, h - 0.1, 0.01, 0x555555, { outline: false });
+  part(g, -0.06, h * 0.5, d / 2 + 0.02, 0.03, 0.18, 0.03, STEEL, { outline: false });
+  part(g, 0.06, h * 0.5, d / 2 + 0.02, 0.03, 0.18, 0.03, STEEL, { outline: false });
+};
+const chair = color => g => {
+  part(g, 0, 0.42, 0, 0.44, 0.05, 0.44, color, { extra: color === 0x7f8794 ? { transparent: true, opacity: 0.8 } : undefined });
+  part(g, 0, 0.47, -0.2, 0.44, 0.45, 0.04, color);
+  for (const [x, z] of [[-0.19, -0.19], [0.19, -0.19], [-0.19, 0.19], [0.19, 0.19]]) part(g, x, 0, z, 0.04, 0.42, 0.04, 0x55585f, { outline: false });
+};
+const desk = (w, d, chairColor) => g => {
+  part(g, 0, 0.72, 0, w, 0.04, d, 0x9aa9bc);
+  for (const [x, z] of [[-w / 2 + 0.04, -d / 2 + 0.04], [w / 2 - 0.04, -d / 2 + 0.04], [-w / 2 + 0.04, d / 2 - 0.04], [w / 2 - 0.04, d / 2 - 0.04]])
+    part(g, x, 0, z, 0.05, 0.72, 0.05, 0x8a8f99, { outline: false });
+  part(g, 0, 0.76, -d / 2 + 0.12, 0.5, 0.32, 0.03, 0x0b3d4a, { extra: { emissive: 0x1ad6ff, emissiveIntensity: 0.7 } }); // console screen
+  const c = new THREE.Group(); chair(chairColor)(c); c.position.z = d / 2 + 0.2; c.rotation.y = Math.PI; g.add(c);
+};
+const plant = (h = 0.9) => g => {
+  cyl(g, 0, 0, 0, 0.16, 0.3, 0xf2f2f2, { r2: 0.12 });
+  for (const [x, y, z, r] of [[0, h, 0, 0.26], [0.13, h - 0.15, 0.06, 0.2], [-0.12, h - 0.12, -0.05, 0.2]]) {
+    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 0), mat(0x3f9a4b, { flatShading: true }));
+    m.position.set(x, y, z); m.castShadow = true; g.add(m);
+  }
+  part(g, 0, 0.3, 0, 0.03, h - 0.3, 0.03, 0x2f6b36, { outline: false });
+};
+const rug = (w, l, color) => g => part(g, 0, 0.001, 0, w, 0.01, l, color, { outline: false });
+const toilet = g => { part(g, 0, 0, -0.2, 0.42, 0.8, 0.18, WHITE); part(g, 0, 0, 0.06, 0.38, 0.42, 0.5, WHITE); };
+const bidet = g => part(g, 0, 0, 0.05, 0.36, 0.4, 0.5, WHITE);
+const basin = g => { cyl(g, 0, 0, -0.05, 0.08, 0.78, WHITE); part(g, 0, 0.78, 0, 0.55, 0.14, 0.44, WHITE); };
+const shower = (w, d) => g => {
+  part(g, 0, 0, 0, w, 0.06, d, WHITE);
+  part(g, 0, 0.06, d / 2 - 0.02, w, 1.95, 0.02, 0xbfe6ff, { extra: GLASS });   // glass front
+  part(g, w / 2 - 0.02, 0.06, 0, 0.02, 1.95, d, 0xbfe6ff, { extra: GLASS });   // glass side
+  part(g, -w / 2 + 0.1, 1.9, -d / 2 + 0.1, 0.18, 0.03, 0.18, STEEL, { outline: false }); // shower head
+};
+const washer = g => {
+  part(g, 0, 0, 0, 0.6, 0.85, 0.6, WHITE);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.03, 10, 24), mat(0x9aa3ad));
+  ring.position.set(0, 0.45, 0.31); g.add(ring);
+  const glass = new THREE.Mesh(new THREE.CircleGeometry(0.15, 24), mat(0x3d4a5c)); glass.position.set(0, 0.45, 0.305); g.add(glass);
+};
+
+// --- Sala: black kitchen with wood worktop on a charcoal wall, long rustic table, grey see-through chairs ---
+part(scene, 5.75, 0, 1.99, 0.01, H, 3.38, 0x3a3d44, { outline: false });                     // charcoal accent wall
+part(scene, 6.04, 0, 2.25, 0.6, 0.86, 2.7, BLACK);                                           // base cabinets
+part(scene, 6.05, 0.86, 2.25, 0.62, 0.04, 2.72, 0x5f6d80);                                   // galley worktop
+part(scene, 6.05, 0.9, 1.75, 0.5, 0.01, 0.55, 0x1a1a1a, { outline: false });                 // gas hob
+part(scene, 6.345, 0.12, 1.75, 0.01, 0.6, 0.55, 0x5d6670, { outline: false });               // oven door
+part(scene, 5.92, 1.5, 1.05, 0.35, 0.7, 0.9, BLACK);                                         // wall cabinets
+part(scene, 5.92, 1.5, 2.95, 0.35, 0.7, 1.3, BLACK);
+part(scene, 5.98, 1.45, 1.75, 0.45, 0.12, 0.6, STEEL);                                       // hood
+part(scene, 5.85, 1.57, 1.75, 0.2, H - 1.57, 0.26, STEEL);                                   // hood chimney
+part(scene, 6.04, 0, 0.62, 0.6, 2.25, 0.55, BLACK);                                          // tall cabinet
+part(scene, 10.03, 0, 4.55, 0.62, 1.85, 0.62, WHITE);                                        // fridge ("FRIGO" on the plan)
+part(scene, 9.70, 1.0, 4.55, 0.02, 0.5, 0.03, STEEL, { outline: false });
+place(8.15, 2.35, 0, g => {                                                                  // dining table, 2.2 x 0.95
+  part(g, 0, 0.72, 0, 2.2, 0.06, 0.95, 0x3d4b60);
+  for (const [x, z] of [[-1.0, -0.4], [1.0, -0.4], [-1.0, 0.4], [1.0, 0.4]]) part(g, x, 0, z, 0.07, 0.72, 0.07, 0x2a3342);
+  // the emergency meeting button
+  cyl(g, 0, 0.78, 0, 0.2, 0.05, 0xf2c200);
+  cyl(g, 0, 0.83, 0, 0.17, 0.05, 0x2a2a2a);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(0.13, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat(0xe5202e, { emissive: 0x550008 }));
+  dome.position.y = 0.88; g.add(dome);
+});
+for (const x of [-0.7, 0, 0.7]) {
+  place(8.15 + x, 2.35 + 0.72, 180, chair(0x7f8794));
+  place(8.15 + x, 2.35 - 0.72, 0, chair(0x7f8794));
+}
+place(10.12, 3.2, 90, g => {                                                                 // wooden shelf rack
+  for (const y of [0.05, 0.5, 0.95]) part(g, 0, y, 0, 0.9, 0.03, 0.42, 0x6c7a8f);
+  for (const [x, z] of [[-0.43, -0.19], [0.43, -0.19], [-0.43, 0.19], [0.43, 0.19]]) part(g, x, 0, z, 0.04, 1.0, 0.04, 0xa8824f, { outline: false });
+  part(g, -0.2, 0.53, 0, 0.3, 0.25, 0.3, WHITE);                                             // microwave-ish appliance
+});
+part(scene, 8.9, 2.2, 0.42, 0.9, 0.28, 0.22, WHITE);                                         // air conditioner
+part(scene, 7.4, 0, 4.6, 0.7, 1.6, 0.45, BLACK);                                             // black fabric wardrobe
+place(9.95, 0.75, 0, plant(1.1));
+
+// --- Ingresso + Disimpegno: shoes, side table, pictures, runner rug, vents, hazard stripes ---
+place(3.6, 5.95, 90, g => {                                                                  // shoe rack with shoes
+  part(g, 0, 0, 0, 0.9, 0.45, 0.3, BLACK);
+  [0x111111, 0xffffff, 0x1f7a4d, 0x111111].forEach((c, i) => part(g, -0.33 + i * 0.22, 0.45, 0, 0.16, 0.08, 0.26, c));
+});
+part(scene, 5.3, 0, 6.8, 0.6, 0.75, 0.35, 0x3a4556);                                         // supply crate
+part(scene, 4.8, 1.15, 5.08, 0.55, 0.7, 0.03, 0x111111);                                     // framed pictures
+part(scene, 4.8, 1.22, 5.1, 0.4, 0.56, 0.01, 0xe9e9e9, { outline: false });
+part(scene, 9.2, 1.15, 5.08, 0.55, 0.7, 0.03, 0x111111);
+part(scene, 9.2, 1.22, 5.1, 0.4, 0.56, 0.01, 0xd9d9d9, { outline: false });
+place(6.2, 6.05, 0, rug(3.6, 0.7, 0x8c919c));
+for (const [x, z] of [[7.9, 6.5], [10.9, 6.6]]) place(x, z, 0, g => {                         // floor vents
+  part(g, 0, 0, 0, 0.75, 0.02, 0.5, 0x3b4048);
+  for (let i = -2; i <= 2; i++) part(g, i * 0.13, 0.02, 0, 0.05, 0.015, 0.42, 0x1b1e23, { outline: false });
+});
+for (let i = 0; i < 8; i++) part(scene, 3.67 + i * 0.115, 0, 5.18, 0.115, 0.006, 0.22, i % 2 ? 0x1a1a1a : 0xf2c200, { outline: false }); // hazard stripes
+place(11.3, 6.95, 0, g => { cyl(g, 0, 0, 0, 0.16, 0.28, 0xd6262e, { r2: 0.13 }); part(g, 0.05, 0.28, 0, 0.025, 1.2, 0.025, 0xd6262e, { outline: false }); }); // mop bucket
+
+// --- Bathrooms: beige tiles, glass shower, toilet, bidet, pedestal sink; laundry with the washing machine ---
+place(14.4, 4.55, 0, shower(0.9, 1.0));
+place(13.4, 4.27, 0, toilet);
+place(12.85, 4.27, 0, bidet);
+place(12.6, 5.05, 180, basin);
+place(12.15, 6.8, 0, shower(0.9, 0.9));
+place(13.05, 6.93, 180, washer);
+place(13.95, 6.97, 180, toilet);
+place(13.5, 5.67, 0, basin);
+
+// --- Bedrooms: bed, wardrobe, desk + chair, plants, a rug in each owner's colour ---
+const CREW = { Ava: 0x00b4d8, Leo: 0xf4631e, Mia: 0xff6b9d, Sam: 0x2dc653, Omar: 0xffd60a, 'Kai': 0xbd6fdb, Zoe: 0x9ef01a };
+// Camera 1 (Ava)
+place(14.37, 2.65, 0, bed(0.95, 2.0, CREW.Ava));
+place(10.82, 1.2, 90, wardrobe(1.4, 0.6));
+place(12.8, 3.55, 180, desk(1.2, 0.6, CREW.Ava));
+place(11.3, 0.7, 0, plant(1.2)); place(14.0, 0.7, 0, plant(0.9));
+place(12.6, 2.1, 0, rug(1.6, 1.1, CREW.Ava));
+// Camera 2 (Leo & Mia): double bed against the top wall
+place(12.8, 8.42, 0, bed(1.6, 2.0, 0xf6a96b));
+place(10.56, 9.4, 90, wardrobe(2.0, 0.6));
+place(14.46, 10.75, 270, desk(1.1, 0.6, CREW.Leo));
+place(11.2, 11.1, 0, plant(1.0));
+place(12.8, 10.25, 0, rug(2.0, 1.2, CREW.Mia));
+// Camera 3 (Sam & Omar): two singles
+place(7.47, 9.6, 0, bed(0.95, 2.0, CREW.Sam));
+place(9.66, 9.6, 0, bed(0.95, 2.0, CREW.Omar));
+place(9.37, 7.47, 0, wardrobe(1.5, 0.6));
+place(8.55, 8.3, 0, rug(1.1, 1.8, CREW.Sam));
+// Camera 4 (Kai)
+place(3.85, 9.9, 0, bed(0.95, 2.0, CREW['Kai']));
+place(6.57, 8.3, 270, wardrobe(1.4, 0.6));
+place(6.57, 10.0, 270, desk(1.1, 0.6, CREW['Kai']));
+place(3.7, 11.05, 0, plant(1.0));
+place(5.2, 9.6, 0, rug(1.2, 1.6, CREW['Kai']));
+// Camera 5 (Zoe): lots of plants, like the bedroom in the video
+place(0.78, 9.2, 0, bed(0.95, 2.0, CREW.Zoe));
+place(1.2, 7.14, 0, wardrobe(1.6, 0.6));
+place(2.95, 9.2, 270, desk(1.1, 0.6, CREW.Zoe));
+place(0.65, 10.95, 0, plant(1.3)); place(2.8, 11.05, 0, plant(0.9)); place(2.8, 7.3, 0, plant(1.1));
+place(1.9, 9.4, 0, rug(1.0, 1.6, CREW.Zoe));
+
+// --- Front balcony: seats, small tables and plants so people can hang out there ---
+for (const x of [3.45, 10.35]) {
+  place(x, 12.5, 0, g => { cyl(g, 0, 0, 0, 0.3, 0.7, 0x56627a); });                // small round table
+  place(x - 0.6, 12.5, 90, chair(0x7f8794)); place(x + 0.6, 12.5, 270, chair(0x7f8794));
+}
+for (const x of [0.7, 6.9, 14.3]) place(x, 12.65, 0, plant(1.0));
+place(7.6, -0.8, 90, chair(0x7f8794)); place(8.3, -0.8, 270, chair(0x7f8794)); place(14.7, -0.8, 0, plant(1.0));
+
+// --- Crewmates: everyone stands in their own room (drawn here in this file's own cartoon style) ---
+const hullMat = new THREE.MeshBasicMaterial({ color: 0x111111, side: THREE.BackSide });
+function crewmate(color, ghost = false) {
+  const g = new THREE.Group();
+  const body = ghost ? new THREE.MeshStandardMaterial({ color: 0xf2f4ff, transparent: true, opacity: 0.8 }) : mat(color);
+  const dark = ghost ? body : mat(new THREE.Color(color).multiplyScalar(0.62).getHex());
+  const solid = [];
+  const add = (geo, m, x, y, z, sx = 1, sy = 1, sz = 1, outline = true) => {
+    const mesh = new THREE.Mesh(geo, m);
+    mesh.position.set(x, y, z); mesh.scale.set(sx, sy, sz); mesh.castShadow = true; g.add(mesh);
+    if (outline) solid.push(mesh);
+    return mesh;
+  };
+  add(new THREE.CapsuleGeometry(0.25, 0.32, 8, 18), body, 0, 0.62, 0);
+  if (ghost) add(new THREE.ConeGeometry(0.23, 0.5, 18), body, 0, 0.2, 0).rotation.x = Math.PI;  // wispy tail
+  else for (const x of [-0.11, 0.11]) add(new THREE.CapsuleGeometry(0.1, 0.14, 6, 12), dark, x, 0.2, 0);
+  add(new THREE.BoxGeometry(0.32, 0.38, 0.14), dark, 0, 0.58, -0.27);                          // backpack
+  add(new THREE.SphereGeometry(0.2, 22, 14), mat(0x8fd0ea), 0, 0.74, 0.17, 1.08, 0.62, 0.62);   // visor
+  add(new THREE.SphereGeometry(0.06, 10, 8), mat(0xffffff), 0.07, 0.8, 0.28, 1.5, 0.55, 0.4, false); // shine
+  for (const m of solid) {                                                                       // cartoon outline (inverted hull)
+    const o = new THREE.Mesh(m.geometry, hullMat);
+    o.position.copy(m.position); o.rotation.copy(m.rotation); o.scale.copy(m.scale).multiplyScalar(1.09);
+    g.add(o);
+  }
+  if (ghost) {
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.025, 8, 28), mat(0xf2cf4a, { emissive: 0x6b5400 }));
+    halo.rotation.x = Math.PI / 2; halo.position.y = 1.08; g.add(halo);
+  }
+  g.scale.setScalar(1.25);
+  scene.add(g);
+  return g;
+}
+// ---------------------------------------------------------------------------
+// Life in the flat. Crew walk along a route graph whose links pass through real doorways.
+// Rules: shared areas for everyone; your own bedroom and your own bathroom only.
+// Jobs come from the house schedule (same rules as the app); habits fill the rest of the day.
+// ---------------------------------------------------------------------------
+// id: [x, z, zone, y]   zone = 'shared' | a bedroom name | 'bath1' | 'bath2' | 'out' (stairs, only for garbage)
+const NODES = {
+  SD: [8.35, 4.99, 'shared'], S1: [8.35, 4.3, 'shared'], S2: [6.75, 3.3, 'shared'], S3: [6.75, 1.2, 'shared'],
+  S4: [10.0, 2.4, 'shared'], S5: [9.15, 0.75, 'shared'], S6: [8.15, 3.6, 'shared'],
+  HOB: [6.75, 1.75, 'shared'], SEAT: [8.15, 3.12, 'shared'],
+  BD: [9.15, 0.15, 'shared'], B1: [9.15, -0.75, 'shared'], B2: [11.6, -0.75, 'shared'], B3: [6.9, -0.75, 'shared'],
+  I1: [8.35, 5.6, 'shared'], I2: [6.2, 6.1, 'shared'], I3: [4.1, 6.1, 'shared'], I4: [4.12, 5.45, 'shared'],
+  I5: [7.92, 6.55, 'shared'], I6: [5.62, 6.55, 'shared'], NK: [3.87, 7.5, 'shared'],
+  D1: [9.6, 6.0, 'shared'], D2: [10.85, 6.75, 'shared'], D3: [11.1, 4.6, 'shared'],
+  FD: [4.12, 4.9, 'out'], LD: [4.85, 4.4, 'out'], ST0: [4.85, 4.0, 'out'], ST1: [4.85, 0.9, 'out', -2.04],
+  C1D: [11.05, 3.96, 'Camera 1'], C1a: [11.6, 3.0, 'Camera 1'], C1b: [12.6, 2.2, 'Camera 1'], C1c: [13.1, 1.0, 'Camera 1'],
+  R2D: [10.85, 7.31, 'Camera 2'], R2a: [11.5, 8.3, 'Camera 2'], R2b: [12.3, 10.2, 'Camera 2'], R2c: [13.4, 10.4, 'Camera 2'],
+  R3D: [7.92, 7.11, 'Camera 3'], R3a: [8.45, 7.9, 'Camera 3'], R3b: [8.55, 9.6, 'Camera 3'],
+  R4D: [5.62, 7.11, 'Camera 4'], R4a: [5.5, 8.2, 'Camera 4'], R4b: [5.2, 9.6, 'Camera 4'],
+  R5D: [3.31, 7.6, 'Camera 5'], R5a: [2.4, 7.9, 'Camera 5'], R5b: [1.9, 9.6, 'Camera 5'],
+  W1D: [11.83, 4.62, 'bath1'], W1: [12.45, 4.7, 'bath1'],
+  W2D: [11.63, 6.05, 'bath2'], W2: [12.7, 6.05, 'bath2'],
+  // front balcony (along the bedrooms) and its doors; Ava's room opens onto the top balcony
+  R5BD: [1.65, 11.55, 'Camera 5'], R4BD: [5.25, 11.55, 'Camera 4'], R3BD: [8.45, 11.55, 'Camera 3'], R2BD: [12.5, 11.55, 'Camera 2'],
+  F5: [1.65, 12.4, 'front'], F4: [5.25, 12.4, 'front'], F3: [8.45, 12.4, 'front'], F2: [12.5, 12.4, 'front'],
+  C1BD: [12.6, 0.15, 'Camera 1'],
+  LW: [3.4, 4.42, 'out'], LC: [2.6, 4.33, 'out'],                                  // lift door and cabin (top)
+  GATE: [4.9, 12.4, 'out', GROUND_Y],                                              // outside the main gate
+};
+const BIN_TYPES = ['organic', 'indifferenziato', 'carta', 'plastica', 'vetro'];
+BIN_TYPES.forEach((t, i) => { NODES['BIN_' + t] = [6.7 + i * 0.62, 12.75, 'out', GROUND_Y]; });   // in front of each street bin
+const LINKS = ('SD-S1 S1-S6 S6-S2 S2-S3 S3-HOB S2-HOB S1-S4 S4-S5 S3-S5 S6-SEAT S5-BD BD-B1 B1-B2 B1-B3 ' +
+  'SD-I1 I1-I5 I1-I2 I2-I6 I2-I3 I3-I4 I3-NK I1-D1 D1-D2 D1-D3 I4-FD FD-LD LD-ST0 ST0-ST1 ' +
+  'D3-C1D C1D-C1a C1a-C1b C1b-C1c C1a-C1c D2-R2D R2D-R2a R2a-R2b R2b-R2c R2a-R2c I5-R3D R3D-R3a R3a-R3b ' +
+  'I6-R4D R4D-R4a R4a-R4b NK-R5D R5D-R5a R5a-R5b D3-W1D W1D-W1 D1-W2D D2-W2D W2D-W2 ' +
+  'R5b-R5BD R5BD-F5 R4b-R4BD R4BD-F4 R3b-R3BD R3BD-F3 R2b-R2BD R2BD-F2 F5-F4 F4-F3 F3-F2 C1c-C1BD C1BD-B2 LD-LW LW-LC ' + BIN_TYPES.map(t => 'GATE-BIN_' + t).join(' ')).split(' ').map(l => l.split('-'));
+const ADJ = Object.fromEntries(Object.keys(NODES).map(id => [id, []]));
+for (const [a, b] of LINKS) { console.assert(NODES[a] && NODES[b], `bad link ${a}-${b}`); ADJ[a].push(b); ADJ[b].push(a); }
+
+const ROOM_OF = { Ava: 'Camera 1', Leo: 'Camera 2', Mia: 'Camera 2', Sam: 'Camera 3', Omar: 'Camera 3', 'Kai': 'Camera 4', Zoe: 'Camera 5' };
+const BATH = { Leo: 'bath1', Mia: 'bath1', Zoe: 'bath1', Ava: 'bath2', Sam: 'bath2', Omar: 'bath2', 'Kai': 'bath2' };
+const FRONT_OF = { 'Camera 1': 'B2', 'Camera 2': 'F2', 'Camera 3': 'F3', 'Camera 4': 'F4', 'Camera 5': 'F5' }; // balcony right outside each room
+const START = { Ava: 'C1b', Leo: 'R2b', Mia: 'R2c', Sam: 'R3a', Omar: 'R3b', 'Kai': 'R4b', Zoe: 'R5b' };
+const mayEnter = (name, id, out = false) => {
+  const z = NODES[id][2];
+  return z === 'shared' || z === 'front' || z === ROOM_OF[name] || z === BATH[name] || (out && z === 'out');
+};
+// Shortest route (breadth-first) using only nodes this person may enter. Returns ids after `from`, or null.
+function route(name, from, to, out = false) {
+  if (from === to) return [];
+  const prev = { [from]: null }, queue = [from];
+  while (queue.length) {
+    const id = queue.shift();
+    for (const n of ADJ[id]) {
+      if (n in prev || !mayEnter(name, n, out)) continue;
+      prev[n] = id;
+      if (n === to) { const path = [n]; for (let p = id; p !== from; p = prev[p]) path.unshift(p); return path; }
+      queue.push(n);
+    }
+  }
+  return null;
+}
+// Self-check of the access rules
+console.assert(route('Ava', 'C1b', 'R2b') === null, 'Ava must not reach Camera 2');
+console.assert(route('Leo', 'R2b', 'W2') === null, 'Leo must not reach Bathroom 2');
+console.assert(route('Leo', 'R2b', 'W1') !== null, 'Leo reaches Bathroom 1');
+console.assert(route('Zoe', 'R5b', 'B2') !== null, 'everyone reaches the balcony');
+console.assert(route('Omar', 'R3b', 'ST1') === null && route('Omar', 'R3b', 'ST1', true) !== null, 'stairs only for garbage');
+
+// ---- House schedule (same rules as the app; live picks/bookings are loaded from the app when available) ----
+const GARBAGE_WEEK = [
+  [['Leo', 'organic']], [['Mia', 'indifferenziato']], [['Sam', 'carta']], [['Zoe', 'organic']],
+  [['Ava', 'plastica']], [['Kai', 'organic'], ['Omar', 'vetro']], [],
+];
+const WASTE = { organic: 0x6b4f2a, indifferenziato: 0x4a4a4a, carta: 0x2b6cd6, plastica: 0xf2c200, vetro: 0x2e9e4f };
+const COMMON_FIXED = { 0: 'Kai', 1: 'Mia', 5: 'Ava', 6: 'Leo' };
+const BATH1_ORDER = ['Mia', 'Leo', 'Zoe'], BATH1_START = new Date(2026, 10, 29);
+const shared = { commonPicks: {}, bath2Schedule: [] };
+const isoDay = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function jobsFor(date) {
+  const day = date.getDay(), jobs = {}, add = (n, j) => (jobs[n] ||= []).push(j);
+  const common = COMMON_FIXED[day] || Object.keys(shared.commonPicks || {}).find(n => shared.commonPicks[n] === day);
+  if (common) add(common, { kind: 'common' });
+  for (const [n, type] of GARBAGE_WEEK[day]) add(n, { kind: 'garbage', type });
+  const d0 = new Date(date); d0.setHours(0, 0, 0, 0);
+  if (day === 0 && d0 >= BATH1_START) add(BATH1_ORDER[Math.round((d0 - BATH1_START) / (7 * 86400000)) % 3], { kind: 'bath', room: 'bath1' });
+  for (const b of shared.bath2Schedule || []) if (b.date === isoDay(date) && !b.done) add(b.resident, { kind: 'bath', room: 'bath2' });
+  return jobs;
+}
+
+// ---- Props held by the crew (local coords of the crewmate; +z is the front) ----
+const hookah = new THREE.Group();
+cyl(hookah, 0, 0, 0, 0.17, 0.3, 0x3d7fd6, { r2: 0.12, extra: { transparent: true, opacity: 0.8 } });
+cyl(hookah, 0, 0.3, 0, 0.03, 0.5, 0xc9a227);
+cyl(hookah, 0, 0.8, 0, 0.1, 0.08, 0xc9a227, { r2: 0.05 });
+const ember = cyl(hookah, 0, 0.88, 0, 0.07, 0.03, 0xff5a1f, { extra: { emissive: 0xff3300 } });
+hookah.visible = false; scene.add(hookah);
+const kitchenBin = new THREE.Group(); cyl(kitchenBin, 0, 0, 0, 0.18, 0.55, 0x9aa3ad); cyl(kitchenBin, 0, 0.55, 0, 0.19, 0.04, 0x6b7280);
+kitchenBin.position.set(6.55, 0, 3.5); scene.add(kitchenBin);
+// Kitchen balcony: sorting bins against the parapet. Whoever has garbage duty takes the full bag out and puts a new one in.
+const BALCONY_BINS = Object.fromEntries(BIN_TYPES.map((type, i) => {
+  const g = new THREE.Group(), x = 6.15 + i * 0.32, z = -1.25;
+  part(g, 0, 0, 0, 0.28, 0.5, 0.26, WASTE[type]);
+  const liner = part(g, 0, 0.47, 0, 0.29, 0.05, 0.27, 0xe8edf2, { outline: false });   // bag rim folded over the edge
+  const lid = new THREE.Group(); lid.position.set(0, 0.52, -0.13); g.add(lid);       // hinged at the back
+  part(lid, 0, 0, 0.13, 0.3, 0.03, 0.28, 0x2a2e36);
+  const fresh = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 8), mat(0xe8edf2, { transparent: true, opacity: 0.85 }));
+  fresh.visible = false; g.add(fresh);
+  g.position.set(x, 0, z); scene.add(g);
+  COLLIDERS.push([x - 0.14, x + 0.14, z - 0.13, z + 0.13]);
+  NODES['KB_' + type] = [x, -0.8, 'shared'];
+  ADJ['KB_' + type] = ['B3']; ADJ.B3.push('KB_' + type);
+  return [type, { g, lid, liner, fresh, anim: null }];
+}));
+{
+  const d = document.createElement('div'); d.className = 'label crew'; d.textContent = '♻️ Bins';
+  const o = new CSS2DObject(d); o.position.set(6.79, 1.0, -1.25); scene.add(o);
+}
+// Lid opens, full bag comes out, a new bag drops in, lid closes (2.6 s).
+function binAnim(type) { const b = BALCONY_BINS[type]; b.anim = 0; b.liner.visible = false; }
+function updateBins(dt) {
+  for (const b of Object.values(BALCONY_BINS)) {
+    if (b.anim === null) continue;
+    const t = b.anim += dt;
+    b.lid.rotation.x = -1.9 * Math.max(0, Math.min(1, t / 0.4, (2.6 - t) / 0.4));
+    const k = Math.min(1, Math.max(0, (t - 0.8) / 1.0));
+    b.fresh.visible = t > 0.6 && k < 1;
+    b.fresh.position.y = 1.0 - 0.6 * k * k;
+    b.fresh.scale.set(0.7 + 0.3 * k, 1.1 - 0.5 * k, 0.7 + 0.3 * k);
+    if (k >= 1) b.liner.visible = true;
+    if (t > 2.6) { b.anim = null; b.lid.rotation.x = 0; }
+  }
+}
+
+function makeProps(g) {
+  const p = {}, grp = () => { const x = new THREE.Group(); x.visible = false; g.add(x); return x; };
+  p.broom = grp(); part(p.broom, 0, 0, 0, 0.035, 1.05, 0.035, 0x8b5a2b, { outline: false }); part(p.broom, 0, -0.08, 0, 0.3, 0.12, 0.08, 0xe3c16f);
+  p.broom.position.set(0.32, 0.08, 0.28); p.broom.rotation.x = -0.4;
+  p.bag = grp(); p.bagMesh = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 10), mat(0x4a4a4a)); p.bag.add(p.bagMesh);
+  part(p.bag, 0, 0.13, 0, 0.06, 0.08, 0.06, 0x222222, { outline: false }); p.bag.position.set(0.36, 0.32, 0.05);
+  p.sponge = grp(); part(p.sponge, 0, 0, 0, 0.14, 0.07, 0.1, 0xf6d54a); p.sponge.position.set(0.3, 0.58, 0.26);
+  p.cup = grp(); cyl(p.cup, 0, 0, 0, 0.055, 0.1, 0xffffff); p.cup.position.set(0.3, 0.6, 0.22);
+  p.fries = grp(); part(p.fries, 0, 0, 0, 0.12, 0.13, 0.07, 0xd62828);
+  for (let i = 0; i < 5; i++) part(p.fries, -0.04 + i * 0.02, 0.12, 0, 0.012, 0.08, 0.012, 0xffd34d, { outline: false });
+  p.fries.position.set(0.3, 0.55, 0.22);
+  p.scooter = grp(); part(p.scooter, 0, 0.04, 0, 0.18, 0.04, 0.7, 0x222831);
+  part(p.scooter, 0, 0.08, 0.3, 0.04, 0.85, 0.04, 0x9aa3ad); part(p.scooter, 0, 0.92, 0.3, 0.42, 0.04, 0.04, 0x9aa3ad);
+  for (const z of [-0.3, 0.3]) { const w = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), mat(0x111111)); w.position.set(0, 0.05, z); p.scooter.add(w); }
+  return p;
+}
+
+// ---- Puffs: steam, dust, soap bubbles, smoke ----
+const puffs = [], puffGeo = new THREE.SphereGeometry(1, 8, 6);
+function puff(x, y, z, color, { rise = 0.5, size = 0.07, life = 1.6, opacity = 0.7 } = {}) {
+  const m = new THREE.Mesh(puffGeo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity }));
+  m.position.set(x, y, z); m.scale.setScalar(size); scene.add(m);
+  puffs.push({ m, age: 0, life, rise, size, opacity });
+}
+function updatePuffs(dt) {
+  for (let i = puffs.length - 1; i >= 0; i--) {
+    const p = puffs[i]; p.age += dt;
+    p.m.position.y += p.rise * dt; p.m.scale.setScalar(p.size * (1 + p.age * 1.5));
+    p.m.material.opacity = p.opacity * Math.max(0, 1 - p.age / p.life);
+    if (p.age >= p.life) { scene.remove(p.m); p.m.material.dispose(); puffs.splice(i, 1); }
+  }
+}
+
+// ---- The crew ----
+let now = 0;
+const agents = Object.keys(START).map((name, i) => {
+  const g = crewmate(CREW[name]);
+  const [x, z] = NODES[START[name]];
+  const tag = document.createElement('div'); tag.className = 'label crew'; tag.textContent = name;
+  const t = new CSS2DObject(tag); t.position.set(0, 1.2, 0); g.add(t);
+  const bubble = document.createElement('div'); bubble.className = 'label bubble';
+  const b = new CSS2DObject(bubble); b.position.set(0, 1.55, 0); b.visible = false; g.add(b); // hide via the object: the label renderer owns style.display
+  return { name, g, pos: new THREE.Vector3(x, 0, z), node: START[name], planNode: START[name], queue: [], anim: null,
+    phase: i * 0.9, bubble, bubbleObj: b, tagObj: t, bubbleUntil: 0, props: makeProps(g), jobTurn: true, jobIndex: 0, chatUntil: 0, chatWith: null,
+    nextLine: 4 + Math.random() * 6, nextPuff: 0 };
+});
+const byName = Object.fromEntries(agents.map(a => [a.name, a]));
+
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const rand = (lo, hi) => lo + Math.random() * (hi - lo);
+// One bubble on screen at a time, with a natural pause between them.
+const talkQueue = [];
+let talkFreeAt = 0;
+function say(a, text, secs = 3) {
+  if (talkQueue.some(m => m.a === a && m.text === text)) return;
+  talkQueue.push({ a, text, secs });
+  if (talkQueue.length > 4) talkQueue.shift();             // drop the oldest if chatter piles up
+}
+function updateTalk() {
+  if (now < talkFreeAt || !talkQueue.length) return;
+  const m = talkQueue.shift();
+  if (!m.a.g.visible && !m.a.fp) return;
+  for (const b of agents) { b.bubbleObj.visible = false; b.bubbleUntil = 0; }
+  m.a.bubble.textContent = m.text; m.a.bubbleObj.visible = true; m.a.bubbleUntil = now + m.secs;
+  talkFreeAt = now + m.secs + rand(1.2, 2.5);
+}
+function face(a, angle) { a.g.rotation.y = angle; }
+function show(a, prop, color) { a.props[prop].visible = true; if (prop === 'bag') a.props.bagMesh.material = mat(color); }
+function hide(a, prop) { a.props[prop].visible = false; }
+// Queue helpers. Routes are planned from where the queued actions will leave the person (planNode).
+function walk(a, to, { out = false, speed = 1 } = {}) {
+  const r = route(a.name, a.planNode, to, out);
+  if (!r) return false;
+  for (const id of r) a.queue.push({ type: 'walk', to: id, speed });
+  a.planNode = to;
+  return true;
+}
+const wait = (a, t, anim = null) => a.queue.push({ type: 'wait', t, anim });
+const ride = (a, dir) => { a.queue.push({ type: 'ride', dir, t: 0 }); a.planNode = dir === 'down' ? 'GATE' : 'LC'; };
+const lift = { by: null };                                     // one rider at a time; you (walking) go first
+const act = (a, fn) => a.queue.push({ type: 'call', fn });
+
+const isDoor = id => /D$/.test(id);   // door nodes are passed through, never used as a destination
+function wander(a) {
+  const own = Object.keys(NODES).filter(id => !isDoor(id) && NODES[id][2] === ROOM_OF[a.name]);
+  const any = Object.keys(NODES).filter(id => !isDoor(id) && !['SEAT', 'HOB'].includes(id) && mayEnter(a.name, id));
+  walk(a, Math.random() < 0.3 ? pick(own) : pick(any));
+  wait(a, rand(2, 5));
+}
+
+const JOBS = {
+  common(a) {
+    act(a, () => { show(a, 'broom'); say(a, '🧹 My common area day!'); });
+    for (const id of ['S1', 'S6', 'S2', 'HOB', 'S3', 'S5', 'S4', 'I1', 'I2', 'I3', 'I6', 'I5', 'D1']) { walk(a, id, { speed: 0.7 }); wait(a, 2.2, 'sweep'); }
+    act(a, () => hide(a, 'broom'));
+  },
+  garbage(a, j) {
+    walk(a, 'KB_' + j.type);                                      // balcony bin behind the kitchen
+    act(a, () => { face(a, Math.PI); binAnim(j.type); show(a, 'bag', WASTE[j.type]); say(a, `🗑️ Taking out the ${j.type}, new bag in 🛍️`, 3); });
+    wait(a, 2.8);
+    walk(a, 'LC', { out: true, speed: 0.9 });
+    ride(a, 'down');                                              // lift down, out the main gate
+    walk(a, 'BIN_' + j.type, { out: true });
+    act(a, () => { hide(a, 'bag'); say(a, `✅ ${j.type} in the bin`, 2.5); });
+    wait(a, 1.5);
+    walk(a, 'GATE', { out: true });
+    ride(a, 'up');
+    walk(a, 'I3', { out: true });
+  },
+  bath(a, j) {
+    act(a, () => { show(a, 'sponge'); say(a, `🧽 Cleaning ${j.room === 'bath1' ? 'Bathroom 1' : 'Bathroom 2'}`, 4); });
+    walk(a, j.room === 'bath1' ? 'W1' : 'W2');
+    wait(a, 14, 'scrub');
+    act(a, () => hide(a, 'sponge'));
+  },
+};
+
+const ITALIAN = ['Ciao! 🇮🇹', 'Buongiorno!', 'Come stai?', 'Dov’è il bagno?', 'Grazie mille!', 'Mi piace la pizza 🍕', 'Andiamo!', 'Che bello!', 'Un caffè, per favore ☕'];
+const GREETINGS = ['👋 Merhaba! How’s it going?', 'Hey! How was your day?', 'What are we cooking tonight?', 'Did you see the match?'];
+const REPLIES = ['All good, you? 😄', 'Pretty good!', 'Busy day 😅', 'Haha, not bad!'];
+const HABITS = {
+  Mia: [a => {                                             // makes tea, then enjoys it at the table
+    walk(a, 'HOB');
+    act(a, () => { face(a, -Math.PI / 2); say(a, '🫖 Making tea…', 4); });
+    wait(a, 5, 'steam');
+    act(a, () => show(a, 'cup'));
+    walk(a, 'S6'); walk(a, 'SEAT');
+    act(a, () => { face(a, Math.PI); say(a, '☕ Ahh, perfect', 3); });
+    wait(a, 12, 'sip');
+    act(a, () => hide(a, 'cup'));
+    walk(a, 'S6');
+  }],
+  Omar: [a => {                                              // scooter laps around the shared areas
+    act(a, () => { show(a, 'scooter'); say(a, '🛴 Wheee!', 2); });
+    for (const id of ['I1', 'I2', 'I3', 'I2', 'I1', 'SD', 'S1', 'S4', 'S5', 'S3', 'S2', 'S6', 'S1', 'SD', 'I1', 'D1'].slice(0, 6 + Math.floor(Math.random() * 10))) walk(a, id, { speed: 2.4 });
+    act(a, () => hide(a, 'scooter'));
+  }, a => {                                                   // snack break
+    act(a, () => { show(a, 'fries'); say(a, '🍟 French fries time!', 3); });
+    wait(a, 7, 'eat');
+    act(a, () => hide(a, 'fries'));
+  }],
+  'Kai': [a => {                                         // walks up to someone in a shared area and chats
+    const others = agents.filter(b => b !== a && b.g.visible && NODES[b.node][2] === 'shared' && now > b.chatUntil);
+    if (!others.length) return wander(a);
+    const b = pick(others);
+    const near = ADJ[b.node].find(n => NODES[n][2] === 'shared' && !isDoor(n)) || b.node;
+    walk(a, near);
+    act(a, () => {
+      if (a.pos.distanceTo(b.pos) > 3.5 || !b.g.visible) return say(a, '👋 Hey!', 2);
+      b.chatUntil = now + 6; b.chatWith = a; a.chatWith = b;
+      say(a, pick(GREETINGS), 3);
+      setTimeout(() => say(b, pick(REPLIES), 3), 1800);
+    });
+    wait(a, 6, 'chat');
+  }],
+  Leo: [a => {                                             // hookah on the balcony
+    walk(a, 'B2');
+    act(a, () => { hookah.position.set(NODES.B2[0] + 0.5, 0, NODES.B2[1]); hookah.visible = true; face(a, Math.PI / 2); say(a, '😮‍💨 Hookah break', 3); });
+    wait(a, 16, 'smoke');
+    act(a, () => { hookah.visible = false; });
+  }],
+  Sam: [wander],                                            // his habit runs all the time: Italian phrases while moving
+};
+
+const GREET = { Sam: ['Ciao! 🇮🇹', 'Ciao ciao!'], 'Kai': ['Merhaba! 👋'], all: ['Hello! 👋', 'Ciao!', 'Hi! 😊', 'Hey there!'] };
+const greetedUntil = new Map();
+let nextGreetCheck = 0;
+const zoneOf = a => { const z = NODES[a.node][2]; return z === 'front' ? 'shared' : z; };
+function checkGreetings() {
+  if (now < nextGreetCheck) return;
+  nextGreetCheck = now + 0.5;
+  for (let i = 0; i < agents.length; i++) for (let j = i + 1; j < agents.length; j++) {
+    const a = agents[i], b = agents[j];
+    if (a.fp || b.fp || !a.g.visible || !b.g.visible || (a.anim !== 'walk' && b.anim !== 'walk')) continue;
+    if (zoneOf(a) !== zoneOf(b) || a.pos.distanceTo(b.pos) > 1.4) continue;   // same room or shared area, close by
+    const key = a.name + '|' + b.name;
+    if (now < (greetedUntil.get(key) || 0)) continue;
+    greetedUntil.set(key, now + 45);
+    const talker = a.anim === 'walk' ? a : b;
+    say(talker, pick(GREET[talker.name] || GREET.all), 2.5);
+  }
+  if (fp.on) for (const b of agents) {                       // people greet you when you walk past
+    if (b === fp.me || !b.g.visible || Math.hypot(b.pos.x - fp.x, b.pos.z - fp.z) > 1.6) continue;
+    const key = 'me|' + b.name;
+    if (now < (greetedUntil.get(key) || 0)) continue;
+    greetedUntil.set(key, now + 40);
+    say(b, `${pick(GREET[b.name] || GREET.all)} ${fp.me.name}!`, 2.5);
+  }
+}
+
+let viewDate = new Date(), todayJobs = jobsFor(viewDate);
+function stayHome(a) {                        // no duty today: in your room, now and then on the balcony outside it
+  const room = ROOM_OF[a.name];
+  const own = Object.keys(NODES).filter(id => !isDoor(id) && NODES[id][2] === room);
+  walk(a, Math.random() < 0.2 ? FRONT_OF[room] : pick(own));
+  wait(a, rand(5, 10));
+}
+function plan(a) {
+  a.planNode = a.node;
+  const jobs = todayJobs[a.name] || [];
+  if (!jobs.length) return stayHome(a);
+  if (a.jobTurn) { a.jobTurn = false; const j = jobs[a.jobIndex++ % jobs.length]; return JOBS[j.kind](a, j); }
+  a.jobTurn = true;                                           // a short break between job rounds
+  if (HABITS[a.name] && Math.random() < 0.4) return pick(HABITS[a.name])(a);  // habits only on duty days, between job rounds
+  wander(a);
+}
+
+function stepAgent(a, dt) {
+  if (a.fp) return;                                           // you are walking this character yourself
+  if (a.remote) return stepRemote(a, dt);                     // someone is walking this character on their phone
+  if (now < a.chatUntil && a.chatWith) {                      // someone is talking to me: stop and face them
+    face(a, Math.atan2(a.chatWith.pos.x - a.pos.x, a.chatWith.pos.z - a.pos.z)); a.anim = 'chat';
+  } else {
+    if (!a.queue.length) plan(a);
+    const step = a.queue[0];
+    if (step.type === 'call') { a.queue.shift(); step.fn(); }
+    else if (step.type === 'ride') {
+      a.anim = null;
+      if (!fp.ride && (!lift.by || lift.by === a)) {             // otherwise wait for the lift
+        lift.by = a; step.t += dt;
+        const k = Math.min(1, step.t / RIDE_T), e = k * k * (3 - 2 * k), y = GROUND_Y * (step.dir === 'down' ? e : 1 - e);
+        cabin.position.y = y; a.pos.set(LIFT_X + 0.15, y, LIFT_Z - 0.05); face(a, Math.PI);
+        if (k >= 1) {
+          const to = step.dir === 'down' ? 'GATE' : 'LC', [x, z, , ty = 0] = NODES[to];
+          lift.by = null; a.pos.set(x, ty, z); a.node = to; a.queue.shift();
+        }
+      }
+    }
+    else if (step.type === 'wait') { a.anim = step.anim; step.t -= dt; if (step.t <= 0) { a.queue.shift(); a.anim = null; } }
+    else {
+      const [tx, tz, , ty = 0] = NODES[step.to];
+      const d = new THREE.Vector3(tx - a.pos.x, ty - a.pos.y, tz - a.pos.z), dist = d.length(), move = step.speed * dt;
+      if (dist <= move) { a.pos.set(tx, ty, tz); a.node = step.to; a.queue.shift(); }
+      else { a.pos.addScaledVector(d, move / dist); if (Math.hypot(d.x, d.z) > 0.01) face(a, Math.atan2(d.x, d.z)); }
+      a.anim = 'walk';
+    }
+  }
+  // Sam practises Italian whenever he is out and about
+  if (a.name === 'Sam' && now > a.nextLine && a.g.visible && NODES[a.node][2] !== ROOM_OF[a.name]) { say(a, pick(ITALIAN), 3); a.nextLine = now + rand(7, 13); }
+  if (a.bubbleUntil && now > a.bubbleUntil) { a.bubbleObj.visible = false; a.bubbleUntil = 0; }
+
+  // Pose + effects
+  const riding = a.props.scooter.visible;
+  let bob = a.anim === 'walk' && !riding ? Math.abs(Math.sin(now * 9 + a.phase)) * 0.06 : Math.sin(now * 2 + a.phase) * 0.015;
+  a.g.position.copy(a.pos); a.g.position.y += bob + (riding ? 0.06 : 0);
+  a.props.broom.rotation.z = a.anim === 'sweep' ? Math.sin(now * 8) * 0.6 : 0;
+  a.props.sponge.position.x = 0.3 + (a.anim === 'scrub' ? Math.sin(now * 12) * 0.1 : 0);
+  a.props.cup.position.y = 0.6 + (a.anim === 'sip' ? Math.max(0, Math.sin(now * 1.5)) * 0.18 : 0);
+  a.props.fries.position.y = 0.55 + (a.anim === 'eat' ? Math.max(0, Math.sin(now * 3)) * 0.15 : 0);
+  if (now > a.nextPuff) {
+    a.nextPuff = now + 0.25;
+    const { x, z } = a.pos;
+    if (a.anim === 'sweep') puff(x + rand(-0.3, 0.3), 0.05, z + rand(-0.3, 0.3), 0xc8b89a, { rise: 0.15, size: 0.05, life: 1.2 });
+    if (a.anim === 'scrub') puff(x + rand(-0.4, 0.4), rand(0.3, 1.0), z + rand(-0.4, 0.4), 0xd9f2ff, { rise: 0.3, size: 0.05, opacity: 0.8 });
+    if (a.anim === 'steam') puff(6.05 + rand(-0.05, 0.05), 1.05, 1.75, 0xffffff, { rise: 0.6, size: 0.06, opacity: 0.6 });
+    if (a.anim === 'smoke') {
+      puff(hookah.position.x, 1.0, hookah.position.z, 0xdddddd, { rise: 0.4, size: 0.05, opacity: 0.5 });
+      if (Math.random() < 0.4) puff(x + 0.1, 1.0, z, 0xeeeeee, { rise: 0.35, size: 0.09, life: 2.4, opacity: 0.55 });
+    }
+  }
+}
+
+// Muskan's ghost: sublet her room to Zoe, so she just drifts around the flat (ghosts may pass through walls)
+const ghost = crewmate(0xffffff, true);
+const ghostTag = new CSS2DObject(Object.assign(document.createElement('div'), { className: 'label crew', textContent: 'Muskan 👻' }));
+ghostTag.position.set(0, 1.35, 0); ghost.add(ghostTag);
+const GHOST_STOPS = [[1.8, 8.5], [5.0, 6.0], [8.2, 3.0], [12.6, 2.4], [11.0, 5.8], [12.6, 9.3], [8.5, 10.2], [5.2, 10.4], [3.9, 6.4]];
+let ghostLeg = 0, ghostT = 0;
+
+// Space outside: a field of stars (rotated slowly in animate)
+const starfield = new THREE.Group(); scene.add(starfield);
+{
+  const pts = [];
+  for (let i = 0; i < 1400; i++) {
+    const v = new THREE.Vector3().randomDirection().multiplyScalar(70 + Math.random() * 30);
+    pts.push(v.x + CENTER.x, v.y, v.z + CENTER.z);
+  }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  starfield.add(new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.35, sizeAttenuation: true })));
+  starfield.position.set(CENTER.x, 0, CENTER.z); starfield.children[0].position.set(-CENTER.x, 0, -CENTER.z);
+}
+
+// ---- Day picker + today's jobs panel ----
+if (innerWidth < 640) document.getElementById('info').open = false; // keep the flat visible on phones
+const daySel = document.getElementById('day');
+const jobsList = document.getElementById('jobs');
+function fillDays() {
+  const base = new Date(); base.setHours(12, 0, 0, 0);
+  daySel.innerHTML = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(base); d.setDate(base.getDate() + i);
+    const txt = d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' });
+    return `<option value="${i}">${i === 0 ? `Today (${txt})` : txt}</option>`;
+  }).join('');
+}
+function refreshJobs() {
+  const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + Number(daySel.value || 0));
+  viewDate = d; todayJobs = jobsFor(d);
+  const lines = [];
+  const day = d.getDay(), common = COMMON_FIXED[day] || Object.keys(shared.commonPicks || {}).find(n => shared.commonPicks[n] === day);
+  lines.push(`🧹 Common area: ${common || 'free day, nobody picked it'}`);
+  lines.push(`🗑️ Garbage tonight: ${GARBAGE_WEEK[day].map(([n, t]) => `${n} (${t})`).join(', ') || 'nothing'}`);
+  for (const [n, js] of Object.entries(todayJobs)) for (const j of js) if (j.kind === 'bath') lines.push(`🚿 ${j.room === 'bath1' ? 'Bathroom 1' : 'Bathroom 2'}: ${n}`);
+  jobsList.innerHTML = lines.map(l => `<li>${l}</li>`).join('');
+}
+daySel.addEventListener('change', refreshJobs);
+fillDays(); refreshJobs();
+// When this page is served by the app, use the house's live picks and bookings.
+async function loadShared() {
+  if (!location.protocol.startsWith('http')) return;
+  try {
+    for (const k of ['commonPicks', 'bath2Schedule']) {
+      const r = await fetch('/api/state/' + k);
+      if (!r.ok) return;
+      const d = await r.json();
+      if (d.version > 0 && d.value) shared[k] = d.value;
+    }
+    document.getElementById('back').hidden = false;
+    const me = await fetch('/api/me');
+    if (me.ok) ME = (await me.json()).name;
+    if (ME && !live.started) liveConnect();
+    refreshJobs();
+  } catch {}
+}
+loadShared();
+setInterval(() => { const sel = daySel.value; fillDays(); daySel.value = sel; loadShared(); }, 60000); // new day / new bookings
+
+// ---- First-person walk: see the flat through your own character's eyes ----
+let ME = null;                                               // who is logged in (from the app)
+const OWNER = { 'Camera 1': ['Ava'], 'Camera 2': ['Leo', 'Mia'], 'Camera 3': ['Sam', 'Omar'], 'Camera 4': ['Kai'],
+  'Camera 5': ['Zoe'], 'W.C.': ['Leo', 'Mia', 'Zoe'], 'W.C. + LAV': ['Ava', 'Sam', 'Omar', 'Kai'] };
+const VOID = [[-1, -1.6, 5.86, 0], [-1, 0, 3.3, 6.54], [3.3, 0, 5.44, 4.1]];   // outside the flat, and the stairwell
+function inPoly(poly, x, z) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, zi] = poly[i], [xj, zj] = poly[j];
+    if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) inside = !inside;
+  }
+  return inside;
+}
+function canStand(x, z, name) {
+  const r = 0.22;
+  if (x < r || x > 15.16 - r || z < -1.5 + r || z > 13.06 - r) return false;
+  if (VOID.some(([x1, z1, x2, z2]) => x > x1 && x < x2 && z > z1 && z < z2)) return false;
+  if (COLLIDERS.some(([x1, x2, z1, z2]) => x > x1 - r && x < x2 + r && z > z1 - r && z < z2 + r)) return false;
+  const room = ROOMS.find(rm => inPoly(rm.poly, x, z));
+  if (room && OWNER[room.name] && !OWNER[room.name].includes(name)) return { locked: room };
+  return true;
+}
+const fp = { on: false, me: null, x: 0, z: 0, yaw: 0, pitch: 0, keys: new Set(), step: 0, lockMsgAt: 0, stick: { fwd: 0, turn: 0, x: 0, y: 0 }, third: true, vx: 0, vz: 0, cam: null,
+  floor: 'flat', y: 0, ride: null, bag: null, flatCam: null };   // floor: 'flat' | 'street'
+const EYE = 1.35;
+const walkBtn = document.createElement('button');
+walkBtn.type = 'button'; walkBtn.textContent = '🚶 Walk'; walkBtn.hidden = true; walkBtn.className = 'fp-walk';
+const hud = document.createElement('div');
+hud.className = 'fp-hud'; hud.hidden = true;
+hud.innerHTML = `<button type="button" class="fp-exit">✕ Exit walk</button>
+  <button type="button" class="fp-view">👁 1st person</button>
+  <div class="fp-hint"></div>
+  <div class="fp-msg" role="status"></div>
+  <button type="button" class="fp-chat-btn" aria-label="Say something">💬</button>
+  <form class="fp-chat" hidden><input maxlength="80" placeholder="Say something…" aria-label="Message" enterkeyhint="send" autocomplete="off">
+    <button type="submit">Send</button></form>
+  </div>`;
+document.body.append(walkBtn, hud);
+const fpMsg = hud.querySelector('.fp-msg');
+const TOUCH = matchMedia('(pointer: coarse)').matches;
+function setHint() {
+  hud.querySelector('.fp-hint').textContent = fp.third
+    ? (TOUCH ? 'Touch and drag in any direction to walk that way' : 'Drag or use W A S D / arrow keys to walk in any direction')
+    : (TOUCH ? 'Touch and drag: up to walk, down to go back, sideways to turn' : 'Drag to look around · W A S D / arrow keys or scroll to move');
+}
+// Third person keeps the camera exactly where it was; first person swaps in a wide eye-level view.
+function setView() {
+  fp.me.g.visible = fp.third;
+  if (fp.third) { camera.position.copy(fp.cam.p); camera.quaternion.copy(fp.cam.q); camera.fov = fp.cam.fov; }
+  else { camera.rotation.order = 'YXZ'; camera.fov = camera.aspect < 1 ? 85 : 70; }
+  camera.updateProjectionMatrix();
+  for (const b of agents) b.tagObj.visible = true; ghostTag.visible = true;
+  viewBtn.textContent = fp.third ? '👁 1st person' : '👁 3rd person';
+  setHint();
+}
+function showFpMsg(text) { fpMsg.textContent = text; fpMsg.style.opacity = '1'; clearTimeout(showFpMsg.t); showFpMsg.t = setTimeout(() => { fpMsg.style.opacity = '0'; }, 2200); }
+
+function enterWalk() {
+  const a = byName[ME];
+  if (!a) return;
+  fp.on = true; fp.me = a; a.fp = true; a.queue = [];
+  fp.x = a.pos.x; fp.z = a.pos.z; fp.pitch = -0.05; fp.vx = fp.vz = 0;
+  fp.cam = { p: camera.position.clone(), q: camera.quaternion.clone(), fov: camera.fov };
+  // start by looking at your room's door, not at a wall
+  const door = Object.keys(NODES).find(id => isDoor(id) && NODES[id][2] === ROOM_OF[a.name] && ADJ[id].some(n => NODES[n][2] === 'shared'));
+  fp.yaw = door ? Math.atan2(-(NODES[door][0] - fp.x), -(NODES[door][1] - fp.z)) : a.g.rotation.y + Math.PI;
+  controls.enabled = false;
+  setView();
+  hud.hidden = false; walkBtn.hidden = true; document.getElementById('panel').style.display = 'none';
+  showFpMsg(`You're ${a.name}. Have a look around!`);
+}
+function parkAt(a, px, pz) {                                  // put a character on the nearest spot it may use
+  let best = null, bestD = Infinity;
+  for (const [id, [x, z, zone]] of Object.entries(NODES)) {
+    if (isDoor(id) || zone === 'out' || !mayEnter(a.name, id)) continue;
+    const d = Math.hypot(x - px, z - pz);
+    if (d < bestD) { bestD = d; best = id; }
+  }
+  a.pos.set(NODES[best][0], 0, NODES[best][1]); a.node = a.planNode = best; a.queue = []; a.g.visible = true;
+}
+function exitWalk() {
+  const a = fp.me;
+  if (fp.floor === 'street' || fp.ride) { fp.cam = fp.flatCam || fp.cam; }
+  fp.floor = 'flat'; fp.y = 0; fp.ride = null; cabin.position.y = 0; cabin.userData.tag.visible = true; binTags.forEach(t => { t.visible = false; });
+  if (a && fp.bag) { hide(a, 'bag'); fp.bag = null; }
+  fp.on = false; fp.keys.clear(); fp.stick.fwd = fp.stick.turn = fp.stick.x = fp.stick.y = 0;
+  if (a) { parkAt(a, fp.x, fp.z); a.fp = false; }             // hand the character back to the simulation
+  liveSend({ gone: true });
+  camera.fov = 45; camera.updateProjectionMatrix();
+  camera.position.copy(HOME); controls.target.copy(CENTER); controls.enabled = !EMBED; controls.update();
+  hud.hidden = true; document.getElementById('panel').style.display = EMBED ? 'none' : '';
+  for (const b of agents) b.tagObj.visible = true; ghostTag.visible = true;
+}
+walkBtn.addEventListener('click', enterWalk);
+hud.querySelector('.fp-exit').addEventListener('click', exitWalk);
+const viewBtn = hud.querySelector('.fp-view');
+viewBtn.addEventListener('click', () => { fp.third = !fp.third; setView(); });
+addEventListener('keydown', e => { if (!fp.on || e.target.tagName === 'INPUT') return;   // typing a message doesn't walk
+  if (e.code === 'Escape') return exitWalk(); fp.keys.add(e.code); if (e.code.startsWith('Arrow')) e.preventDefault(); });
+addEventListener('keyup', e => fp.keys.delete(e.code));
+renderer.domElement.addEventListener('wheel', e => { if (!fp.on || fp.third) return; e.preventDefault(); fp.step += -e.deltaY * 0.003; }, { passive: false });
+{
+  let dragging = false, touchId = null, lx = 0, ly = 0, sx = 0, sy = 0;
+  const ring = Object.assign(document.createElement('div'), { className: 'fp-stick', hidden: true });
+  const knob = document.createElement('i'); ring.append(knob); document.body.append(ring);
+  const clamp1 = v => Math.max(-1, Math.min(1, v));
+  const dead = v => Math.abs(v) < 0.15 ? 0 : v;            // small wobbles don't move you
+  const release = () => { touchId = null; fp.stick.fwd = fp.stick.turn = fp.stick.x = fp.stick.y = 0; ring.hidden = true; };
+  renderer.domElement.addEventListener('pointerdown', e => {
+    if (!fp.on) return;
+    if (e.pointerType === 'touch' || fp.third) {             // finger (or any drag in 3rd person): a joystick centred where you touch
+      if (touchId !== null) return;
+      touchId = e.pointerId; sx = e.clientX; sy = e.clientY;
+      Object.assign(ring.style, { left: sx + 'px', top: sy + 'px' }); knob.style.transform = ''; ring.hidden = false;
+    } else { dragging = true; lx = e.clientX; ly = e.clientY; }   // mouse: drag to look around
+  });
+  addEventListener('pointerup', e => { dragging = false; if (e.pointerId === touchId) release(); });
+  addEventListener('pointercancel', e => { if (e.pointerId === touchId) release(); });
+  addEventListener('pointermove', e => {
+    if (!fp.on) return;
+    if (e.pointerId === touchId) {
+      const dx = e.clientX - sx, dy = e.clientY - sy, r = Math.min(1, 55 / Math.hypot(dx, dy || 1e-6));
+      knob.style.transform = `translate(${dx * Math.min(1, r)}px, ${dy * Math.min(1, r)}px)`;
+      fp.stick.fwd = dead(clamp1(-dy / 70)); fp.stick.turn = dead(clamp1(-dx / 70));
+      const len = Math.hypot(dx, dy), m = len < 10 ? 0 : Math.min(1, (len - 10) / 55);   // 360° stick: direction + how far you drag
+      fp.stick.x = len ? dx / len * m : 0; fp.stick.y = len ? -dy / len * m : 0;
+      return;
+    }
+    if (!dragging) return;
+    fp.yaw -= (e.clientX - lx) * 0.005; fp.pitch = Math.max(-1.1, Math.min(1.1, fp.pitch - (e.clientY - ly) * 0.004));
+    lx = e.clientX; ly = e.clientY;
+  });
+}
+const STREET_POSTS = [[9.8, 15.6, 0.08], [1, 14.6, 0.14], [11, 14.6, 0.14]];   // lamp and tree trunks
+function canStandStreet(x, z) {
+  const r = 0.22;
+  if (x < 0.4 || x > 13 || z < 11.75 + r || z > 16.0) return false;
+  if (STREET_POSTS.some(([px, pz, pr]) => Math.hypot(x - px, z - pz) < pr + r)) return false;
+  return !BINS.some(b => Math.abs(x - b.x) < 0.25 + r && Math.abs(z - b.z) < 0.25 + r);
+}
+function tryMove(nx, nz) {
+  const ok = fp.floor === 'street' ? canStandStreet(nx, nz) : canStand(nx, nz, fp.me.name);
+  if (ok === true) { fp.x = nx; fp.z = nz; return; }
+  if (ok && ok.locked && now > fp.lockMsgAt) {
+    const who = OWNER[ok.locked.name].join(' & ');
+    showFpMsg(`🔒 That's ${who}'s ${ok.locked.name.startsWith('W.C.') ? 'bathroom' : 'room'}`);
+    fp.lockMsgAt = now + 2.5;
+  }
+}
+function updateWalk(dt) {
+  if (!fp.on) {                                              // offer the Walk button when you're in your own room
+    const a = ME && byName[ME];
+    walkBtn.hidden = EMBED || !a || NODES[a.node][2] !== ROOM_OF[a.name];
+    return;
+  }
+  liveTick();
+  if (fp.ride) return updateRide(dt);
+  const k = fp.keys;
+  if (fp.third) { updateThird(dt, k); return checkSpots(); }
+  let fwd = 0, side = 0, turn = 0;
+  if (k.has('KeyW') || k.has('ArrowUp')) fwd += 1;
+  if (k.has('KeyS') || k.has('ArrowDown')) fwd -= 1;
+  if (k.has('KeyA')) side -= 1;
+  if (k.has('KeyD')) side += 1;
+  if (k.has('ArrowLeft')) turn += 1;
+  if (k.has('ArrowRight')) turn -= 1;
+  fwd += fp.stick.fwd; turn += fp.stick.turn;              // touch joystick
+  fp.yaw += turn * 1.8 * dt;
+  const fx = -Math.sin(fp.yaw), fz = -Math.cos(fp.yaw), rx = Math.cos(fp.yaw), rz = -Math.sin(fp.yaw);
+  const step = Math.max(-0.3, Math.min(0.3, fp.step)); fp.step -= step;
+  const dx = (fx * fwd + rx * side) * 1.6 * dt + fx * step, dz = (fz * fwd + rz * side) * 1.6 * dt + fz * step;
+  tryMove(fp.x + dx, fp.z);                                  // x and z separately so you slide along walls
+  tryMove(fp.x, fp.z + dz);
+  fp.me.pos.set(fp.x, 0, fp.z);
+  for (const a of agents) a.tagObj.visible = a !== fp.me && Math.hypot(a.pos.x - fp.x, a.pos.z - fp.z) < 5;   // only nearby name tags
+  ghostTag.visible = Math.hypot(ghost.position.x - fp.x, ghost.position.z - fp.z) < 5;
+  camera.position.set(fp.x, fp.y + EYE, fp.z); camera.rotation.set(fp.pitch, fp.yaw, 0);
+  checkSpots();
+}
+// Lift ride between our landing and the street, then the bins outside the main gate.
+function fixedCam(px, py, pz, tx, ty, tz, fov) {
+  const c = new THREE.PerspectiveCamera(fov, camera.aspect); c.position.set(px, py, pz); c.lookAt(tx, ty, tz);
+  return { p: c.position.clone(), q: c.quaternion.clone(), fov };
+}
+function myBag() { const j = GARBAGE_WEEK[new Date().getDay()].find(([n]) => n === fp.me.name); return j ? j[1] : 'indifferenziato'; }
+function startRide(dir) {
+  fp.ride = { dir, t: 0 }; fp.vx = fp.vz = 0;
+  if (dir === 'down') {
+    if (!fp.bag) { fp.bag = myBag(); show(fp.me, 'bag', WASTE[fp.bag]); }
+    showFpMsg(`🛗 Going down with the ${fp.bag}`);
+  } else showFpMsg('🛗 Back up to the 4° piano');
+}
+const RIDE_T = 4;
+function updateRide(dt) {
+  const r = fp.ride; r.t += dt;
+  const k = Math.min(1, r.t / RIDE_T), e = k * k * (3 - 2 * k), y = GROUND_Y * (r.dir === 'down' ? e : 1 - e);
+  cabin.position.y = fp.y = y; fp.x = LIFT_X + 0.15; fp.z = LIFT_Z - 0.05;
+  const g = fp.me.g; g.visible = true; g.position.set(LIFT_X + 0.15, y, LIFT_Z - 0.05); g.rotation.y = Math.PI;   // facing out of the glass
+  camera.position.set(LIFT_X, y + 2.3, -4.5); camera.lookAt(LIFT_X, y + 0.9, LIFT_Z);   // lift cam from the back, through the light well
+  if (k < 1) return;
+  fp.ride = null;
+  if (r.dir === 'down') {
+    fp.floor = 'street'; fp.x = 4.9; fp.z = 12.4; g.rotation.y = 0;
+    fp.flatCam = fp.cam;
+    fp.cam = fixedCam(6.5, GROUND_Y + 6.5, 18.8, 6.5, GROUND_Y + 0.3, 13.0, camera.aspect < 1 ? 78 : 50);
+    showFpMsg(fp.bag ? `Out the main gate. Find the ${fp.bag} bin →` : 'Out the main gate');
+  } else {
+    fp.floor = 'flat'; fp.y = 0; fp.x = 3.9; fp.z = 4.32; fp.cam = fp.flatCam;
+  }
+  binTags.forEach(t => { t.visible = fp.floor === 'street'; });
+  cabin.userData.tag.visible = fp.floor === 'flat';
+  setView();
+}
+function checkSpots() {
+  const atLift = fp.floor === 'flat' ? fp.x < 3.6 && fp.z > 4.1 && fp.z < 4.75 : fp.x > 4.0 && fp.x < 5.8 && fp.z < 12.2;
+  if (atLift && lift.by) { if (now > fp.lockMsgAt) { showFpMsg(`🛗 ${lift.by.name} is using the lift, one moment`); fp.lockMsgAt = now + 2.5; } return; }
+  if (atLift) return startRide(fp.floor === 'flat' ? 'down' : 'up');
+  if (fp.floor === 'flat') {                          // at your balcony bin: take the bag out, put a new one in
+    const t = myBag(), b = BALCONY_BINS[t];
+    if (!fp.bag && b.anim === null && Math.hypot(fp.x - b.g.position.x, fp.z - b.g.position.z) < 0.55) {
+      fp.bag = t; show(fp.me, 'bag', WASTE[t]); binAnim(t);
+      showFpMsg(`🗑️ Took out the ${t}, new bag in. Now the lift →`);
+    }
+    return;
+  }
+  const b = fp.bag && BINS.find(b => Math.hypot(fp.x - b.x, fp.z - b.z) < 0.75);
+  if (!b) return;
+  if (b.type === fp.bag) { hide(fp.me, 'bag'); showFpMsg(`✅ ${fp.bag} in the ${b.type} bin. Thanks!`); fp.bag = null; }
+  else if (now > fp.lockMsgAt) { showFpMsg(`That's the ${b.type} bin. Yours is ${fp.bag}`); fp.lockMsgAt = now + 2.5; }
+}
+// Third person: the camera never moves. The stick points where you want to go on screen,
+// and your crewmate turns and walks that way.
+const camDir = new THREE.Vector3();
+function updateThird(dt, k) {
+  let ix = fp.stick.x, iy = fp.stick.y;
+  if (k.has('KeyW') || k.has('ArrowUp')) iy += 1;
+  if (k.has('KeyS') || k.has('ArrowDown')) iy -= 1;
+  if (k.has('KeyA') || k.has('ArrowLeft')) ix -= 1;
+  if (k.has('KeyD') || k.has('ArrowRight')) ix += 1;
+  const m = Math.hypot(ix, iy); if (m > 1) { ix /= m; iy /= m; }
+  camera.getWorldDirection(camDir);
+  const l = Math.hypot(camDir.x, camDir.z) || 1, cx = camDir.x / l, cz = camDir.z / l;   // screen "up" on the floor
+  const SPEED = 1.8, tx = (-cz * ix + cx * iy) * SPEED, tz = (cx * ix + cz * iy) * SPEED;
+  const ease = 1 - Math.exp(-12 * dt);                       // quick but smooth start and stop
+  fp.vx += (tx - fp.vx) * ease; fp.vz += (tz - fp.vz) * ease;
+  tryMove(fp.x + fp.vx * dt, fp.z);                          // x and z separately so you slide along walls
+  tryMove(fp.x, fp.z + fp.vz * dt);
+  fp.me.pos.set(fp.x, 0, fp.z);
+  const g = fp.me.g, speed = Math.hypot(fp.vx, fp.vz);
+  if (speed > 0.05) {                                        // turn to face the way you're walking
+    const d = Math.atan2(fp.vx, fp.vz) - g.rotation.y;
+    g.rotation.y += Math.atan2(Math.sin(d), Math.cos(d)) * (1 - Math.exp(-14 * dt));
+    fp.yaw = g.rotation.y + Math.PI;                         // so 1st person looks the same way
+  }
+  g.position.set(fp.x, fp.y + (speed > 0.2 ? Math.abs(Math.sin(now * 9)) * 0.06 : Math.sin(now * 2) * 0.015), fp.z);
+}
+
+// ---- Live: people walking on their own phones show up here in real time ----
+const live = { ws: null, started: false, retry: 1, sentAt: 0, last: '' };
+function liveConnect() {
+  live.started = true;
+  const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/live`);
+  live.ws = ws;
+  ws.onopen = () => { live.retry = 1; live.last = ''; };
+  ws.onmessage = e => { let d; try { d = JSON.parse(e.data); } catch { return; } onRemote(d); };
+  ws.onclose = () => {                                         // reconnect with backoff; drop everyone shown as live
+    live.ws = null;
+    for (const a of agents) if (a.remote) releaseRemote(a);
+    setTimeout(liveConnect, Math.min(30000, 1000 * (live.retry *= 2)));
+  };
+}
+function liveSend(d) { if (live.ws?.readyState === 1) live.ws.send(JSON.stringify(d)); }
+function liveTick() {                                          // ~8 updates a second while moving, one every 2 s when still
+  if (now - live.sentAt < 0.12) return;
+  const msg = JSON.stringify({ x: +fp.x.toFixed(2), y: +fp.y.toFixed(2), z: +fp.z.toFixed(2), r: +(fp.yaw - Math.PI).toFixed(2), bag: fp.bag });
+  if (msg === live.last && now - live.sentAt < 2) return;
+  live.sentAt = now; live.last = msg; liveSend(JSON.parse(msg));
+}
+function onRemote(d) {
+  const a = byName[d.name];
+  if (!a || (fp.on && fp.me === a)) return;                  // that's you on another device
+  if (d.say) return chatBubble(a, d.say);
+  if (d.gone) return a.remote && releaseRemote(a);
+  if (!a.remote) { if (lift.by === a) lift.by = null; a.queue = []; a.tagObj.element.textContent = `${a.name} 🟢`; a.lastBag = undefined; }
+  a.remote = { x: d.x, y: d.y, z: d.z, r: d.r, at: now };
+  if (d.bag !== a.lastBag) { a.lastBag = d.bag; d.bag ? show(a, 'bag', WASTE[d.bag]) : hide(a, 'bag'); }
+}
+function releaseRemote(a) {
+  a.remote = null; a.tagObj.element.textContent = a.name; hide(a, 'bag');
+  parkAt(a, a.pos.x, a.pos.z);
+}
+function stepRemote(a, dt) {
+  const r = a.remote;
+  if (now - r.at > 6) return releaseRemote(a);               // lost them: back to the simulation
+  const k = 1 - Math.exp(-10 * dt), d = Math.hypot(r.x - a.pos.x, r.z - a.pos.z);
+  if (d > 3 || Math.abs(r.y - a.pos.y) > 3) a.pos.set(r.x, r.y, r.z);   // jumped (lift doors, the street): snap
+  else a.pos.set(a.pos.x + (r.x - a.pos.x) * k, a.pos.y + (r.y - a.pos.y) * k, a.pos.z + (r.z - a.pos.z) * k);
+  const dr = r.r - a.g.rotation.y; a.g.rotation.y += Math.atan2(Math.sin(dr), Math.cos(dr)) * k;
+  a.anim = d > 0.03 ? 'walk' : null; a.g.visible = true;
+  if (Math.hypot(r.x - LIFT_X - 0.15, r.z - LIFT_Z + 0.05) < 0.3 && !fp.ride && !lift.by) cabin.position.y = a.pos.y;   // riding the lift
+  a.g.position.copy(a.pos);
+  a.g.position.y += a.anim === 'walk' ? Math.abs(Math.sin(now * 9 + a.phase)) * 0.06 : Math.sin(now * 2 + a.phase) * 0.015;
+}
+
+// Chat: walking players type a line; it shows as a bubble over their crewmate on every screen.
+const chatBtn = hud.querySelector('.fp-chat-btn'), chatForm = hud.querySelector('.fp-chat'), chatInput = chatForm.querySelector('input');
+function chatBubble(a, text) {
+  for (const b of agents) { b.bubbleObj.visible = false; b.bubbleUntil = 0; }
+  a.bubble.textContent = text; a.bubble.classList.add('chat'); a.bubbleObj.visible = true;
+  const secs = 3 + text.length * 0.06; talkFreeAt = now + secs + 1;   // hold the crew's own chatter meanwhile
+  clearTimeout(a.chatTimer); a.chatTimer = setTimeout(() => { a.bubbleObj.visible = false; a.bubble.classList.remove('chat'); }, secs * 1000);
+}
+chatBtn.addEventListener('click', () => { chatForm.hidden = false; chatBtn.hidden = true; chatInput.focus(); });
+chatInput.addEventListener('blur', () => setTimeout(() => { if (!chatInput.value) { chatForm.hidden = true; chatBtn.hidden = false; } }, 150));
+chatForm.addEventListener('submit', e => {
+  e.preventDefault();
+  const text = chatInput.value.replace(/\s+/g, ' ').trim().slice(0, 80);
+  chatInput.value = ''; chatInput.blur(); chatForm.hidden = true; chatBtn.hidden = false;
+  if (!text || !fp.on || now < (live.chatAt || 0)) return;
+  live.chatAt = now + 1;                                       // at most one line a second
+  liveSend({ say: text });
+  if (fp.third) chatBubble(fp.me, text); else showFpMsg(`You: ${text}`);
+});
+
+// ---- Animation ----
+const clock = new THREE.Clock();
+function animate() {
+  const dt = Math.min(clock.getDelta(), 0.1);
+  now += dt;
+  for (const a of agents) stepAgent(a, dt);
+  updateTalk();
+  checkGreetings();
+  updateWalk(dt);
+  updatePuffs(dt);
+  updateBins(dt);
+  ember.material.emissiveIntensity = 0.6 + Math.sin(now * 6) * 0.4;
+  ghostT += dt * 0.12;
+  if (ghostT >= 1) { ghostT = 0; ghostLeg = (ghostLeg + 1) % GHOST_STOPS.length; }
+  const [ax, az] = GHOST_STOPS[ghostLeg], [bx, bz] = GHOST_STOPS[(ghostLeg + 1) % GHOST_STOPS.length];
+  const e = ghostT * ghostT * (3 - 2 * ghostT);
+  ghost.position.set(ax + (bx - ax) * e, 1.2 + Math.sin(now * 2) * 0.12, az + (bz - az) * e);
+  ghost.rotation.y = Math.atan2(bx - ax, bz - az);
+}
+
+// Building stairs outside the front door (not part of the flat)
+const stepMat = new THREE.MeshStandardMaterial({ color: 0x8d93a3 });
+box(3.30, 5.40, -0.35, 0, 4.10, 4.75, stepMat);                       // landing
+for (let i = 0; i < 12; i++) {                                         // flight going down to the street
+  const top = -0.17 * (i + 1);
+  box(4.35, 5.35, top - 0.2, top, 4.08 - (i + 1) * 0.26, 4.08 - i * 0.26, stepMat);
+}
+for (let i = 0; i < 12; i++) box(3.30, 4.30, 0, 0.17 * (i + 1), 3.80 - i * 0.28, 4.08 - i * 0.28, stepMat);
+
+// Lift: glass shaft in the light well, on your right as you face our front door from the landing
+const LIFT_X = 2.45, LIFT_Z = 4.38;
+box(1.8, 3.07, GROUND_Y, H + 0.4, 3.95, 4.8, new THREE.MeshStandardMaterial({ color: 0x9fd3ff, transparent: true, opacity: 0.16, depthWrite: false }));
+for (const [x, z] of [[1.8, 3.95], [3.07, 3.95], [1.8, 4.8], [3.07, 4.8]]) box(x - 0.04, x + 0.04, GROUND_Y, H + 0.4, z - 0.04, z + 0.04, mat(0x3a3f4a));
+box(3.05, 3.32, -0.35, 0, 4.1, 4.75, stepMat);                                // threshold from the landing
+const cabin = new THREE.Group(); scene.add(cabin);
+{
+  const steel = mat(0xb8c0cc, { metalness: 0.5, roughness: 0.4 });
+  const add = (w, h, d, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), steel); m.position.set(x, y, z); cabin.add(m); };
+  add(1.2, 0.08, 0.75, 0, -0.04, 0); add(1.2, 0.06, 0.75, 0, 2.2, 0);         // floor, roof
+  add(0.05, 2.2, 0.75, -0.58, 1.1, 0); add(1.2, 2.2, 0.05, 0, 1.1, 0.35);     // side wall, back wall (front is glass)
+  cabin.position.set(LIFT_X, 0, LIFT_Z);
+  const d = document.createElement('div'); d.className = 'label crew'; d.textContent = '🛗 Lift';
+  const tag = new CSS2DObject(d); tag.position.set(0, 2.5, 0); cabin.add(tag); cabin.userData.tag = tag;
+}
+// Street bins, on the right of the main gate as you come out
+const BINS = BIN_TYPES.map((type, i) => ({ type, x: 6.7 + i * 0.62, z: 12.1 }));
+const binTags = BINS.map((b, i) => {
+  box(b.x - 0.25, b.x + 0.25, GROUND_Y, GROUND_Y + 0.95, b.z - 0.25, b.z + 0.25, mat(WASTE[b.type]));
+  box(b.x - 0.27, b.x + 0.27, GROUND_Y + 0.95, GROUND_Y + 1.02, b.z - 0.27, b.z + 0.27, mat(0x22252b));
+  const d = document.createElement('div'); d.className = 'label crew'; d.textContent = b.type === 'indifferenziato' ? 'indiff.' : b.type;
+  const o = new CSS2DObject(d); o.position.set(b.x, GROUND_Y + (i % 2 ? 1.75 : 1.3), b.z);   // staggered so names don't overlap
+  o.visible = false; scene.add(o); return o;
+});
+
+// Area table (the model uses the printed sizes; halls absorb the leftover space)
+// Self-check: bedrooms, bathrooms and the Sala must match the plan within 1%.
+for (const [name, plan, model] of rows) {
+  if (!['Ingresso', 'Disimpegno'].includes(name)) console.assert(Math.abs(model - plan) / plan < 0.01, `${name}: model ${model.toFixed(2)} vs plan ${plan}`);
+}
+
+// UI
+document.getElementById('reset').onclick = () => { camera.position.copy(HOME); controls.target.copy(CENTER); controls.update(); };
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  labelRenderer.setSize(innerWidth, innerHeight);
+});
+
+renderer.setAnimationLoop(() => {
+  animate();
+  if (!fp.on) controls.update();                            // orbit controls would re-aim the walk camera
+  renderer.render(scene, camera);
+  labelRenderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
